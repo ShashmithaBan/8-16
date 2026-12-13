@@ -1,5 +1,5 @@
 // Offline support: the app shell is cached; the page itself is fetched fresh when online.
-const CACHE = "fast168-v1";
+const CACHE = "fast168-v2";
 const SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icon.svg", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", e => {

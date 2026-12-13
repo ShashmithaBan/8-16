@@ -121,6 +121,9 @@ input[type=number],input[type=date],input[type=datetime-local]{min-height:44px;b
           <defs>
             <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef5d4f"/><stop offset="1" stop-color="#d63f32"/></linearGradient>
             <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9e2c22"/><stop offset="1" stop-color="#7d2019"/></linearGradient>
+            <radialGradient id="fat" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff3a6"/><stop offset=".55" stop-color="#f7c825"/><stop offset="1" stop-color="#d99a06"/></radialGradient>
+            <pattern id="musc" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-62)"><rect width="6" height="6" fill="#c8222b"/><rect width="6" height="2" fill="#e14a4f"/><rect y="4" width="6" height="1" fill="#8e1319"/></pattern>
+            <clipPath id="rhalf" clipPathUnits="userSpaceOnUse"><rect x="0" y="-260" width="160" height="400"/></clipPath>
             <linearGradient id="skinL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f8cba6"/><stop offset=".55" stop-color="#f0b48b"/><stop offset="1" stop-color="#de9a6e"/></linearGradient>
             <linearGradient id="skin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f6c49d"/><stop offset="1" stop-color="#dd9a70"/></linearGradient>
             <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd2a1"/><stop offset="1" stop-color="#ff9e7a"/></linearGradient>
@@ -567,12 +570,13 @@ function cap(A, B, wA, wB, bul, t){
 function limb(g, gOut){
   return {o: mk("path", {fill: OUT, stroke: OUT, "stroke-width": 4.8, "stroke-linejoin": "round"}, gOut),
           b: mk("path", {fill: "url(#skinL)"}, g),
+          r: mk("path", {fill: "url(#musc)", opacity: 0}, g),
           s: mk("path", {fill: SHADE, opacity: .42}, g),
           d: mk("path", {fill: "none", stroke: OUT, "stroke-width": 2, "stroke-linecap": "round"}, g)};
 }
 function setLimb(o, A, B, wA, wB, bul, t, def){
   const dd = cap(A, B, wA, wB, bul, t);
-  o.b.setAttribute("d", dd); o.o.setAttribute("d", dd);
+  o.b.setAttribute("d", dd); o.o.setAttribute("d", dd); o.r.setAttribute("d", dd);
   const dx = B[0] - A[0], dy = B[1] - A[1], len = Math.hypot(dx, dy) || 1;
   let nx = -dy / len, ny = dx / len;
   if (nx < -.05 || (Math.abs(nx) <= .05 && ny < 0)) { nx = -nx; ny = -ny; }   // light comes from the top-left window
@@ -611,6 +615,14 @@ R.pecR = mk("path", {fill: SHADE, stroke: OUT, "stroke-width": 2, "stroke-linejo
 R.absG = mk("g", {stroke: OUT, "stroke-width": 1.8}, up);
 R.abs = [-74, -60, -46].flatMap(y => [-1, 1].map(s => mk("rect", {x: s < 0 ? -16 : 3, y, width: 13, height: 12, rx: 4.5, fill: SHADE, "fill-opacity": .32}, R.absG)));
 R.obl = mk("path", {fill: "none", "stroke-linecap": "round"}, R.absG);
+R.torsoM = mk("path", {fill: "url(#musc)", "clip-path": "url(#rhalf)", opacity: 0}, up);
+R.musLines = mk("path", {fill: "none", stroke: "#6e0d12", "stroke-width": 1.8, "stroke-linecap": "round", opacity: 0}, up);
+R.fatG = mk("g", {}, up);
+R.fatB = mk("ellipse", {fill: "url(#fat)", stroke: "#c98a00", "stroke-width": 2}, R.fatG);
+R.fatHL = mk("ellipse", {fill: "url(#fat)", stroke: "#c98a00", "stroke-width": 2}, R.fatG);
+R.fatHR = mk("ellipse", {fill: "url(#fat)", stroke: "#c98a00", "stroke-width": 2}, R.fatG);
+R.fatCL = mk("ellipse", {fill: "url(#fat)", stroke: "#c98a00", "stroke-width": 1.6}, R.fatG);
+R.fatCR = mk("ellipse", {fill: "url(#fat)", stroke: "#c98a00", "stroke-width": 1.6}, R.fatG);
 R.head = mk("g", {}, up);
 R.earL = mk("ellipse", {fill: SKIN, stroke: OUT, "stroke-width": 2.2}, R.head);
 R.earR = mk("ellipse", {fill: SKIN, stroke: OUT, "stroke-width": 2.2}, R.head);
@@ -751,6 +763,16 @@ function draw(P, m, eff, dt, working){
   R.pecL.setAttribute("d", pec(-1)); R.pecR.setAttribute("d", pec(1));
   set(R.pecG, {transform: `translate(0 ${f1(jig * .6)})`, "fill-opacity": f1(L(.22, .4, m)), "stroke-opacity": f1(L(.45, .95, m))});
   R.absG.setAttribute("opacity", f1(smooth(.55, 1, m)));
+  // fat glows yellow and burns away; muscle fibres show through on his right side as he gets fit
+  const fatO = (1 - smooth(.1, .75, m)) * .9 * (working ? .82 + .18 * Math.sin(performance.now() / 160) : 1);
+  R.fatG.setAttribute("opacity", f1(fatO * 100) / 100);
+  set(R.fatB, {cx: 0, cy: f1(bcy + jig * .9 + 4), rx: f1(bRx * .86), ry: f1(bRy * .8)});
+  for (const [el, sg] of [[R.fatHL, -1], [R.fatHR, 1]]) set(el, {cx: f1(sg * (wa - 4)), cy: f1(-26 + jig * .5), rx: f1(L(14, 3, m)), ry: f1(L(12, 3, m))});
+  for (const [el, sg] of [[R.fatCL, -1], [R.fatCR, 1]]) set(el, {cx: f1(sg * pw * .55), cy: f1(py - 2 + jig * .6), rx: f1(L(14, 4, m)), ry: f1(L(9, 3, m))});
+  const musO = smooth(.6, 1, m) * .88;
+  set(R.torsoM, {d: R.torso.getAttribute("d"), opacity: f1(musO * 100) / 100});
+  set(R.musLines, {opacity: f1(musO * 100) / 100, d: `M2 -106 C${f1(pw * .6)} -110 ${f1(pw + 3)} -104 ${f1(pw)} ${f1(py + 2)} C${f1(pw * .8)} ${f1(py + 8)} 12 ${f1(py + 6)} 2 ${f1(py - 4)} M3 -74 H17 M3 -60 H17 M3 -46 H17 M17 -78 V-34 M${f1(wa - 1)} -60 Q${f1(wa - 4)} -40 18 -28 M${f1(nw)} -131 C${f1(nw + 10)} ${f1(-126 + trap * .2)} ${f1(sh - 6)} ${f1(-124 + trap)} ${f1(sh)} -114`});
+  for (const k of ["thR", "caR", "uaR", "faR"]) R[k].r.setAttribute("opacity", f1(musO * 100) / 100);
   R.obl.setAttribute("d", `M${f1(-wa + 1)} -60 Q${f1(-wa + 4)} -40 -18 -28 M${f1(wa - 1)} -60 Q${f1(wa - 4)} -40 18 -28`);
 
   // head: round with jowls and double chin -> square jaw
@@ -796,7 +818,7 @@ function draw(P, m, eff, dt, working){
     setLimb(R["fa" + s], E, Hd, L(10.5, 11.5, m), L(7, 7.5, m), L(1, 4.5, m), .3, smooth(.6, 1, m) * .7);
     const ang = Math.atan2(E[1] - S0[1], E[0] - S0[0]) * 180 / Math.PI, dc = [S0[0] + (E[0] - S0[0]) * .1, S0[1] + (E[1] - S0[1]) * .1];
     const delt = {cx: f1(dc[0]), cy: f1(dc[1]), rx: f1(L(12, 18, m)), ry: f1(L(10.5, 15, m)), transform: `rotate(${f1(ang)} ${f1(dc[0])} ${f1(dc[1])})`};
-    set(R["de" + s], {...delt, "stroke-opacity": f1(smooth(.35, .9, m))}); set(R["deo" + s], delt);
+    set(R["de" + s], {...delt, "stroke-opacity": f1(smooth(.35, .9, m)), fill: s === "R" && musO > .45 ? "url(#musc)" : "url(#skinL)"}); set(R["deo" + s], delt);
     const fist = P["fist" + s] || 1;
     set(R["hd" + s], {cx: f1(Hd[0]), cy: f1(Hd[1]), r: f1(8.5 * fist)});
     set(R["tb" + s], {cx: f1(Hd[0] - sg * 6 * fist), cy: f1(Hd[1] - 3), rx: f1(3.5 * fist), ry: f1(5 * fist)});
