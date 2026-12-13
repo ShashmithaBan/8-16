@@ -121,6 +121,10 @@ input[type=number],input[type=date],input[type=datetime-local]{min-height:44px;b
           <defs>
             <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef5d4f"/><stop offset="1" stop-color="#d63f32"/></linearGradient>
             <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9e2c22"/><stop offset="1" stop-color="#7d2019"/></linearGradient>
+            <linearGradient id="tshade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#7a3a1e" stop-opacity="0"/><stop offset="1" stop-color="#7a3a1e" stop-opacity=".42"/></linearGradient>
+            <linearGradient id="tvshade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a3a1e" stop-opacity="0"/><stop offset=".55" stop-color="#7a3a1e" stop-opacity="0"/><stop offset="1" stop-color="#7a3a1e" stop-opacity=".3"/></linearGradient>
+            <linearGradient id="hairG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a2a"/><stop offset="1" stop-color="#3a2214"/></linearGradient>
+            <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".9"/></filter>
             <radialGradient id="fat" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff3a6"/><stop offset=".55" stop-color="#f7c825"/><stop offset="1" stop-color="#d99a06"/></radialGradient>
             <pattern id="musc" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-62)"><rect width="6" height="6" fill="#c8222b"/><rect width="6" height="2" fill="#e14a4f"/><rect y="4" width="6" height="1" fill="#8e1319"/></pattern>
             <clipPath id="rhalf" clipPathUnits="userSpaceOnUse"><rect x="0" y="-260" width="160" height="400"/></clipPath>
@@ -600,6 +604,8 @@ for (const s of ["L", "R"]) {
 const up = mk("g", {}, rig);
 R.neck = mk("path", {fill: SKIN, stroke: OUT, "stroke-width": 2.4}, up);
 R.torso = mk("path", {fill: "url(#skin)", stroke: OUT, "stroke-width": 2.5, "stroke-linejoin": "round"}, up);
+R.tsh = mk("path", {fill: "url(#tshade)"}, up);
+R.tvs = mk("path", {fill: "url(#tvshade)"}, up);
 R.serr = mk("path", {fill: "none", stroke: OUT, "stroke-width": 2, "stroke-linecap": "round"}, up);
 R.shorts = mk("path", {fill: "#2340c4", stroke: "#172c8c", "stroke-width": 2.5, "stroke-linejoin": "round"}, up);
 R.stripe = mk("path", {fill: "none", stroke: "#fff", "stroke-width": 3, "stroke-linecap": "round", opacity: .85}, up);
@@ -612,7 +618,7 @@ R.navel = mk("path", {fill: "none", stroke: OUT, "stroke-width": 2.4, "stroke-li
 R.pecG = mk("g", {}, up);
 R.pecL = mk("path", {fill: SHADE, stroke: OUT, "stroke-width": 2, "stroke-linejoin": "round"}, R.pecG);
 R.pecR = mk("path", {fill: SHADE, stroke: OUT, "stroke-width": 2, "stroke-linejoin": "round"}, R.pecG);
-R.absG = mk("g", {stroke: OUT, "stroke-width": 1.8}, up);
+R.absG = mk("g", {stroke: OUT, "stroke-width": 1.8, filter: "url(#soft)"}, up);
 R.abs = [-74, -60, -46].flatMap(y => [-1, 1].map(s => mk("rect", {x: s < 0 ? -16 : 3, y, width: 13, height: 12, rx: 4.5, fill: SHADE, "fill-opacity": .32}, R.absG)));
 R.obl = mk("path", {fill: "none", "stroke-linecap": "round"}, R.absG);
 R.torsoM = mk("path", {fill: "url(#musc)", "clip-path": "url(#rhalf)", opacity: 0}, up);
@@ -631,7 +637,10 @@ R.jowl = mk("path", {fill: SHADE}, R.head);
 R.chin2 = mk("path", {fill: "none", stroke: OUT, "stroke-width": 2, "stroke-linecap": "round"}, R.head);
 R.blushL = mk("ellipse", {fill: "#f29a86", opacity: .55}, R.head);
 R.blushR = mk("ellipse", {fill: "#f29a86", opacity: .55}, R.head);
-R.hair = mk("path", {fill: "#2e1c14", stroke: "#1d110c", "stroke-width": 1.5, "stroke-linejoin": "round"}, R.head);
+R.hair = mk("path", {fill: "url(#hairG)", stroke: "#2a170c", "stroke-width": 1.8, "stroke-linejoin": "round"}, R.head);
+R.quiff = mk("path", {fill: "url(#hairG)", stroke: "#2a170c", "stroke-width": 1.8, "stroke-linejoin": "round"}, R.head);
+R.hairHi = mk("path", {fill: "none", stroke: "#b07a4e", "stroke-width": 2.4, "stroke-linecap": "round", opacity: .8}, R.head);
+R.stub = mk("path", {fill: "#6b4a3a", opacity: 0}, R.head);
 R.hband = mk("rect", {fill: "#fff", stroke: "#e5473a", "stroke-width": 1.5, rx: 3}, R.head);
 for (const s of ["L", "R"]) {
   R["ew" + s] = mk("ellipse", {fill: "#fff", stroke: OUT, "stroke-width": 1.4}, R.head);
@@ -700,7 +709,7 @@ function shoe(s, foot, hy){
 
 function draw(P, m, eff, dt, working){
   const lean = P.lean || 0, lift = P.lift || 0;
-  const sh = L(36, 52, m), ch = L(sh - 3, sh - 9, m), wa = L(48, 23, m), hipH = L(36, 25, m), nw = L(14, 17, m), trap = L(0, 9, m);
+  const sh = L(36, 52, m), ch = L(sh - 3, sh - 9, m), wa = L(48, 23, m), hipH = L(36, 25, m), nw = L(15, 19, m), trap = L(0, 9, m);
   const TH = 54, SHN = 50, UA = 44, FA = 40, hx = L(17, 15, m), r = Math.PI / 180;
   const legPt = (s, [t, sn, f]) => { const sg = s === "L" ? -1 : 1;
     const k = [sg * hx + sg * TH * Math.sin(t * r), TH * Math.cos(t * r) * f];
@@ -739,6 +748,7 @@ function draw(P, m, eff, dt, working){
     + ` C${f1(-wa + 1)} -20 ${f1(-hipH)} -12 ${f1(-hipH)} 0 L${f1(hipH)} 0 C${f1(hipH)} -12 ${f1(wa - 1)} -20 ${f1(wa)} -36`
     + ` C${f1(wa + L(12, 0, m))} -56 ${f1(ch + L(10, 0, m))} -70 ${f1(ch)} -86 C${f1(sh - 2)} -94 ${f1(sh + 5)} -104 ${f1(sh)} -114`
     + ` C${f1(sh - 6)} ${f1(-124 + trap)} ${f1(nw + 10)} ${f1(-126 + trap * .2)} ${f1(nw)} -131Z`);
+  const td = R.torso.getAttribute("d"); R.tsh.setAttribute("d", td); R.tvs.setAttribute("d", td);
   set(R.serr, {d: [-1, 1].map(s => `M${f1(s * (ch - 3))} -82 l${-s * 7} 4 M${f1(s * (ch - 2))} -73 l${-s * 7} 4`).join(" "), opacity: f1(smooth(.6, 1, m))});
 
   // shorts follow the thighs
@@ -782,6 +792,9 @@ function draw(P, m, eff, dt, working){
   set(R.chin2, {d: `M-15 ${f1(by + 3 + jig * .3)} Q0 ${f1(by + 11 + jig * .4)} 15 ${f1(by + 3 + jig * .3)}`, opacity: f1(1 - smooth(0, .6, m))});
   set(R.earL, {cx: f1(-hw + 1), cy: f1(hc + 3), rx: 6, ry: 9}); set(R.earR, {cx: f1(hw - 1), cy: f1(hc + 3), rx: 6, ry: 9});
   R.hair.setAttribute("d", `M${f1(-hw - 1)} ${f1(hc - 4)} C${f1(-hw - 2)} ${f1(hc - hw - 10)} ${f1(-hw * .2)} ${f1(hc - hw - 20)} ${f1(hw * .45)} ${f1(hc - hw - 14)} C${f1(hw + 4)} ${f1(hc - hw - 10)} ${f1(hw + 3)} ${f1(hc - hw * .4)} ${f1(hw + 1)} ${f1(hc - 4)} C${f1(hw * .7)} ${f1(hc - hw * .62)} ${f1(hw * .1)} ${f1(hc - hw * .5)} ${f1(-hw * .25)} ${f1(hc - hw * .62)} C${f1(-hw * .6)} ${f1(hc - hw * .5)} ${f1(-hw * .9)} ${f1(hc - hw * .35)} ${f1(-hw - 1)} ${f1(hc - 4)}Z`);
+  R.quiff.setAttribute("d", `M${f1(-hw * .55)} ${f1(hc - hw * .58)} C${f1(-hw * .7)} ${f1(hc - hw - 22)} ${f1(hw * .4)} ${f1(hc - hw - 30)} ${f1(hw * .85)} ${f1(hc - hw - 12)} C${f1(hw * .4)} ${f1(hc - hw - 14)} ${f1(hw * .2)} ${f1(hc - hw * .9)} ${f1(-hw * .1)} ${f1(hc - hw * .62)}Z`);
+  R.hairHi.setAttribute("d", `M${f1(-hw * .35)} ${f1(hc - hw - 6)} Q${f1(hw * .1)} ${f1(hc - hw - 20)} ${f1(hw * .55)} ${f1(hc - hw - 15)}`);
+  set(R.stub, {d: `M${f1(-hw * .8)} ${f1(hc + 14)} C${f1(-jw)} ${f1(by + 1)} ${f1(jw)} ${f1(by + 1)} ${f1(hw * .8)} ${f1(hc + 14)} C${f1(hw * .5)} ${f1(by - 4)} ${f1(-hw * .5)} ${f1(by - 4)} ${f1(-hw * .8)} ${f1(hc + 14)}Z`, opacity: f1(.28 * smooth(.5, 1, m))});
   set(R.hband, {x: f1(-hw * .9), y: f1(hc - hw * .52), width: f1(hw * 1.8), height: 8, opacity: working ? 1 : 0});
   const blush = {rx: f1(L(8, 5, m)), ry: f1(L(5, 3, m))};
   set(R.blushL, {...blush, cx: f1(-hw * .62), cy: f1(hc + 11 + jig * .3)}); set(R.blushR, {...blush, cx: f1(hw * .62), cy: f1(hc + 11 + jig * .3)});
@@ -791,7 +804,8 @@ function draw(P, m, eff, dt, working){
     set(R["ew" + s], {cx: ex, cy: f1(ey), rx: 5.2, ry: f1(5.2 * blink)});
     set(R["pu" + s], {cx: ex + .5, cy: f1(ey + .6), opacity: blink > .5 ? 1 : 0});
     set(R["gl" + s], {cx: ex + 1.6, cy: f1(ey - .8), opacity: blink > .5 ? 1 : 0});
-    R["br" + s].setAttribute("d", `M${sg * 16} ${f1(hc - 10)} Q${sg * 11} ${f1(hc - 14 + eff * 2)} ${sg * 5} ${f1(hc - 10 + eff * 4)}`);
+    const worry = (1 - smooth(0, .55, m)) * (1 - eff), boss = smooth(.7, 1, m) * (1 - eff);
+    R["br" + s].setAttribute("d", `M${sg * 16} ${f1(hc - 10 + worry * 2 - boss * 1)} Q${sg * 11} ${f1(hc - 14 + eff * 2 - worry * 2)} ${sg * 5} ${f1(hc - 10 + eff * 4 - worry * 6 + boss * 3)}`);
   }
   R.nose.setAttribute("d", `M-1 ${f1(hc + 4)} Q-6 ${f1(hc + 12)} 0 ${f1(hc + 13)} Q3 ${f1(hc + 13)} 4.5 ${f1(hc + 11)}`);
   const mo = P.mouth || 0, my = hc + 20;
@@ -800,10 +814,16 @@ function draw(P, m, eff, dt, working){
     set(R.teeth, {d: `M-9 ${f1(my + .5)} H9`, opacity: 1});
   } else if (mo > .1) {
     set(R.mouth, {d: `M-7 ${f1(my)} a7 ${f1(2 + 6 * mo)} 0 1 0 14 0 a7 ${f1(2 + 6 * mo)} 0 1 0 -14 0`, fill: "#7a2a22"}); R.teeth.setAttribute("opacity", 0);
+  } else if (m < .35) {   // worried little frown
+    set(R.mouth, {d: `M-7 ${f1(my + 2)} Q0 ${f1(my - 3)} 7 ${f1(my + 2)} Q0 ${f1(my - 1)} -7 ${f1(my + 2)}Z`, fill: "#8e3328"}); R.teeth.setAttribute("opacity", 0);
+  } else if (m > .72) {   // confident toothy grin
+    set(R.mouth, {d: `M-12 ${f1(my - 3)} Q0 ${f1(my - 1)} 12 ${f1(my - 3)} Q0 ${f1(my + 12)} -12 ${f1(my - 3)}Z`, fill: "#fff"});
+    set(R.teeth, {d: `M-11 ${f1(my + 1.5)} Q0 ${f1(my + 4)} 11 ${f1(my + 1.5)}`, opacity: 1});
   } else {
     set(R.mouth, {d: `M-10 ${f1(my - 2)} Q0 ${f1(my + 8)} 10 ${f1(my - 2)} Q0 ${f1(my + 3)} -10 ${f1(my - 2)}Z`, fill: "#8e3328"}); R.teeth.setAttribute("opacity", 0);
   }
-  R.head.setAttribute("transform", `translate(0 ${f1(jig * .15)})`);
+  // smaller, more realistic head on a thicker neck
+  R.head.setAttribute("transform", `translate(0 ${f1(jig * .15 + 3)}) translate(0 -138) scale(.84) translate(0 138)`);
 
   // arms
   const hands = {};
