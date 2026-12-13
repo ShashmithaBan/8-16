@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>16:8 fasting coach</title>
+<meta name="claude:search" content="A 16:8 intermittent fasting tracker with a live timer for the 16-hour fast and the 8-hour eating window. An animated cartoon man works out through the fast, doing jumping jacks, curls, squats and more, and changes from a round belly to a muscular bodybuilder as the hours pass. It also keeps past fasts, a streak and a body weight log. Similar to fasting timer apps.">
+<meta name="theme-color" content="#e5473a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="16:8 Coach">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f7f1ea,#15110f);--ink:light-dark(#241914,#f4ece5);--mute:light-dark(#76655b,#aa9b91);
+  --card:light-dark(#fff,#1f1a17);--line:light-dark(#eadfd4,#322a25);
+  --hero:#e5473a;--hero2:#c93a2e;--accent:light-dark(#2448d8,#7b98ff);--ok:light-dark(#18804a,#5ccf8e);--bad:light-dark(#c2331f,#ff8a78)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,-apple-system,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);padding:0 18px;font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+
+/* hero */
+.hero{background:var(--hero);color:#fff;padding-top:max(14px,env(safe-area-inset-top))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:4px 6px}
+.top h1{font-size:clamp(20px,3vw,26px);font-weight:850;font-stretch:115%;margin:0;letter-spacing:-.01em}
+.sync{font-size:13px;opacity:.85;text-align:right}
+.heroin{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(12px,3vw,40px);align-items:center;padding-bottom:22px}
+@media(max-width:760px){.heroin{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;border-radius:22px;overflow:hidden;background:var(--hero2)}
+.stage svg{display:block;width:100%;height:auto;max-height:58vh}
+.chip{position:absolute;left:12px;top:12px;background:rgba(20,10,8,.55);color:#fff;font-size:14px;font-weight:650;padding:6px 12px;border-radius:999px}
+.tally{font-size:14px;color:#fff;opacity:.92;padding:8px 14px 12px;min-height:1.5em;background:rgba(0,0,0,.12)}
+.lvl{position:absolute;left:50%;bottom:6%;transform:translate(-50%,0) scale(.6);opacity:0;background:#fff;color:#c93a2e;font-weight:900;font-size:18px;padding:8px 18px;border-radius:999px;white-space:nowrap;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.lvl.show{animation:lvl 2.4s ease forwards}
+@keyframes lvl{0%{opacity:0;transform:translate(-50%,12px) scale(.6)}14%{opacity:1;transform:translate(-50%,0) scale(1.1)}24%{transform:translate(-50%,0) scale(1)}80%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-16px) scale(1)}}
+.mode{font-size:15px;font-weight:700;opacity:.9}
+.clock{font-size:clamp(46px,9vw,84px);font-weight:900;font-stretch:118%;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:4px 0 6px}
+.subl{font-size:16px;opacity:.95}
+.bar{position:relative;height:14px;border-radius:999px;background:rgba(0,0,0,.22);margin:16px 0 6px;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;width:0;background:#fff;border-radius:999px;transition:width .6s ease}
+.ticks{display:flex;justify-content:space-between;font-size:13px;opacity:.85;font-variant-numeric:tabular-nums}
+.level{margin:14px 0 16px;font-size:16px}
+.level b{font-weight:800}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.acts button{border-color:rgba(255,255,255,.55);background:transparent;color:#fff}
+.acts .go{background:#fff;color:var(--hero2);border-color:#fff;font-weight:800;padding:0 22px}
+.acts .go.pulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(255,255,255,.25)}}
+
+/* sections */
+section.band{padding-block:clamp(24px,4vw,48px)}
+h2{font-size:clamp(22px,3vw,30px);font-weight:850;font-stretch:112%;line-height:1.1;margin:0 0 14px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.stat b{display:block;font-size:clamp(28px,5vw,40px);font-weight:900;font-stretch:115%;line-height:1.05;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,32px)}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}
+.stages{display:grid;gap:8px}
+.stg{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;padding:10px 12px;border-radius:14px;border:1px solid var(--line)}
+.stg .h{font-weight:800;font-variant-numeric:tabular-nums}
+.stg p{margin:0;font-size:14px;color:var(--mute)}
+.stg .t{font-weight:700}
+.stg.now{border-color:var(--hero);background:color-mix(in srgb,var(--hero) 10%,transparent)}
+.stg.done .h{color:var(--ok)}
+.hist{display:flex;align-items:flex-end;gap:6px;height:170px;position:relative;margin-top:8px;padding-top:6px}
+.hist .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
+.hist .b{width:100%;max-width:34px;border-radius:8px 8px 4px 4px;background:var(--line)}
+.hist .b.ok{background:var(--hero)}
+.hist .d{font-size:13px;color:var(--mute)}
+.goal{position:absolute;left:0;right:0;border-top:2px dashed var(--accent);pointer-events:none}
+.goal span{position:absolute;right:0;top:-22px;font-size:13px;color:var(--accent);font-weight:700}
+.list{list-style:none;margin:12px 0 0;padding:0}
+.list li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.list li small{color:var(--mute);font-size:13px}
+.x{min-height:36px;padding:0 12px;font-size:14px;color:var(--mute)}
+.empty{color:var(--mute);font-size:15px;margin:8px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+input[type=number],input[type=date],input[type=datetime-local]{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
+.wsum{display:flex;flex-wrap:wrap;gap:18px;margin:14px 0 6px}
+.wsum div{font-size:14px;color:var(--mute)}
+.wsum b{display:block;font-size:26px;color:var(--ink);font-weight:850;font-variant-numeric:tabular-nums}
+.down{color:var(--ok)!important}.up{color:var(--bad)!important}
+#wchart{width:100%;height:150px;display:block}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-width:60px}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+.toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%) translateY(140%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:999px;display:flex;align-items:center;gap:10px;transition:transform .3s ease;z-index:20;max-width:calc(100% - 32px)}
+.toast.show{transform:translateX(-50%)}
+.toast button{min-height:36px;background:transparent;color:var(--bg);border-color:currentColor}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:30}
+.modal.show{display:flex}
+.dlg{background:var(--card);border-radius:22px;padding:20px;width:min(420px,100%);display:grid;gap:14px}
+.dlg h3{margin:0;font-size:20px}
+.dlg .err{color:var(--bad);font-size:14px;min-height:1em}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="wrap">
+    <div class="top"><h1>16:8 fasting coach</h1><div class="sync" id="sync">Loading…</div></div>
+    <div class="heroin">
+      <div class="stage">
+        <svg id="scene" viewBox="-200 -235 400 365" role="img" aria-label="Animated man working out while fasting">
+          <defs>
+            <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef5d4f"/><stop offset="1" stop-color="#d63f32"/></linearGradient>
+            <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9e2c22"/><stop offset="1" stop-color="#7d2019"/></linearGradient>
+            <linearGradient id="skinL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f8cba6"/><stop offset=".55" stop-color="#f0b48b"/><stop offset="1" stop-color="#de9a6e"/></linearGradient>
+            <linearGradient id="skin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f6c49d"/><stop offset="1" stop-color="#dd9a70"/></linearGradient>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd2a1"/><stop offset="1" stop-color="#ff9e7a"/></linearGradient>
+          </defs>
+          <rect x="-200" y="-235" width="400" height="365" fill="url(#wall)"/>
+          <!-- far: window with sunset -->
+          <g opacity=".9">
+            <rect x="-178" y="-205" width="92" height="120" rx="8" fill="url(#sky)"/>
+            <circle cx="-132" cy="-112" r="22" fill="#fff3d6"/>
+            <path d="M-178 -110 q20 -16 40 -4 t52 -6 v35 h-92z" fill="#f08a6c"/>
+            <path d="M-178 -205h92v120h-92z M-132 -205v120 M-178 -145h92" fill="none" stroke="#b9342a" stroke-width="5"/>
+          </g>
+          <!-- wall clock -->
+          <g transform="translate(140 -172)">
+            <circle r="30" fill="#fff4ec"/><circle r="30" fill="none" stroke="#a8302a" stroke-width="5"/>
+            <line id="hh" x1="0" y1="0" x2="0" y2="-15" stroke="#3a1f18" stroke-width="4" stroke-linecap="round"/>
+            <line id="mh" x1="0" y1="0" x2="0" y2="-22" stroke="#3a1f18" stroke-width="3" stroke-linecap="round"/>
+            <circle r="3" fill="#3a1f18"/>
+          </g>
+          <!-- dumbbell rack -->
+          <g transform="translate(132 40)">
+            <rect x="-42" y="-6" width="84" height="8" rx="3" fill="#7b231c"/>
+            <rect x="-38" y="2" width="6" height="58" fill="#7b231c"/><rect x="32" y="2" width="6" height="58" fill="#7b231c"/>
+            <g fill="#3b2420"><rect x="-36" y="-22" width="10" height="16" rx="3"/><rect x="-14" y="-22" width="10" height="16" rx="3"/><rect x="8" y="-24" width="12" height="18" rx="3"/><rect x="26" y="-26" width="12" height="20" rx="3"/></g>
+          </g>
+          <rect x="-200" y="100" width="400" height="30" fill="url(#floor)"/>
+          <rect x="-200" y="100" width="400" height="3" fill="#c8483c"/>
+          <!-- window light and gym mat -->
+          <path d="M-178 -85 L-86 -85 L60 100 L-170 100Z" fill="#fff" opacity=".07"/>
+          <path d="M-126 97 H126 L142 114 H-142Z" fill="#a1322a"/>
+          <path d="M-126 97 H126" stroke="#c4493d" stroke-width="2"/>
+          <g id="char">
+            <ellipse id="shadow" cx="0" cy="102" rx="70" ry="8" fill="#4d130f" opacity=".45"/>
+            <g id="fxBack"></g>
+            <path id="rope" fill="none" stroke="#1e1b2e" stroke-width="3" stroke-linecap="round"/>
+            <g id="rig"></g>
+            <g id="fx"></g>
+            <g id="bubbleG" opacity="0"><rect id="bubbleR" rx="13" fill="#fff"/><path id="bubbleT" fill="#fff"/><text id="bubble" text-anchor="middle" fill="#c93a2e" font-weight="800" font-size="15"></text></g>
+          </g>
+        </svg>
+        <div class="chip" id="chip">Getting ready</div>
+        <div class="lvl" id="lvl" aria-live="polite"></div>
+        <div class="tally" id="tally"></div>
+      </div>
+      <div class="readout">
+        <div class="mode" id="modeLbl">Ready to fast</div>
+        <div class="clock" id="clock">00:00:00</div>
+        <div class="subl" id="subl">Tap start when you finish your last meal.</div>
+        <div class="bar"><i id="barfill"></i></div>
+        <div class="ticks" id="ticks"></div>
+        <div class="level">Body now: <b id="levelLbl">Couch mode</b></div>
+        <div class="acts">
+          <button class="go" id="mainBtn">Start fast</button>
+          <button id="editBtn">Edit start time</button>
+          <button id="previewBtn">Watch the 16 hours</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="band"><div class="wrap">
+  <div class="stats">
+    <div class="stat"><b id="stStreak">0</b><span>day streak</span></div>
+    <div class="stat"><b id="stDone">0</b><span>fasts completed</span></div>
+    <div class="stat"><b id="stLong">0 h</b><span>longest fast</span></div>
+    <div class="stat"><b id="stAvg">0 h</b><span>average, last 7</span></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div class="panel">
+    <h2>Where you are in the fast</h2>
+    <div class="stages" id="stages"></div>
+    <p class="note" style="margin-top:12px">A rough guide; every body is different.</p>
+  </div>
+  <div class="panel">
+    <h2>Your recent fasts</h2>
+    <div class="hist" id="hist"></div>
+    <ul class="list" id="fastList"></ul>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div class="panel">
+    <h2>Weight</h2>
+    <div class="row">
+      <label>Weight (kg)<input id="wKg" type="number" inputmode="decimal" step="0.1" min="20" max="400" placeholder="e.g. 92.4"></label>
+      <label>Date<input id="wDate" type="date"></label>
+      <button class="go" id="wAdd" style="background:var(--ink);color:var(--bg);border-color:var(--ink)">Save weight</button>
+    </div>
+    <div class="wsum" id="wsum"></div>
+    <svg id="wchart" aria-label="Weight over time"></svg>
+    <ul class="list" id="wList"></ul>
+  </div>
+  <div class="panel">
+    <h2>Your plan</h2>
+    <p style="margin:0 0 10px">Fasting hours each day (the rest is your eating window):</p>
+    <div class="seg" id="goalSeg"></div>
+    <p class="note" id="planNote"></p>
+    <p class="note">Drink water, plain tea or black coffee while fasting. If you have a health condition, take medicine or feel unwell, check with a doctor before fasting.</p>
+  </div>
+</div></section>
+
+<div class="modal" id="modal"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+  <h3 id="dlgT">When did it start?</h3>
+  <label>Start time<input id="dlgIn" type="datetime-local"></label>
+  <div class="err" id="dlgErr"></div>
+  <div class="acts" style="justify-content:flex-end"><button id="dlgNo">Cancel</button><button id="dlgOk" style="background:var(--ink);color:var(--bg);border-color:var(--ink)">Save</button></div>
+</div></div>
+<div class="toast" id="toast"><span id="toastT"></span><button id="toastU">Undo</button></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const H = 3600e3, LK = "fast168.v1";
+const pad = n => String(n).padStart(2, "0");
+const dur = ms => { ms = Math.max(0, ms); const s = Math.floor(ms / 1000); return `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`; };
+const tm = ms => new Date(ms).toLocaleTimeString([], {hour: "numeric", minute: "2-digit"});
+const dayName = ms => new Date(ms).toLocaleDateString([], {weekday: "short", day: "numeric", month: "short"});
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const toInput = ms => { const d = new Date(ms); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const L = (a, b, t) => a + (b - a) * t;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------------- data ---------------- */
+let S = {mode: "idle", start: 0, goal: 16}, fasts = [], weights = [];
+let db = null, base = "", ready = false, pending = [];
+try { const d = JSON.parse(localStorage.getItem(LK) || "{}"); if (d.S) S = d.S; fasts = d.fasts || []; weights = d.weights || []; } catch {}
+const saveLocal = () => { try { localStorage.setItem(LK, JSON.stringify({S, fasts, weights})); } catch {} };
+function setSync(k){
+  $("sync").textContent = k === "cloud" ? "Synced to your Claude account" : k === "err" ? "Couldn't save online, kept on this device" : k === "local" ? "Saved on this phone" : "Connecting…";
+}
+async function write(id, obj){
+  saveLocal();
+  if (!db) return;
+  if (!ready) { pending.push([id, obj]); return; }
+  try { obj === null ? await db.doc(base + "/" + id).delete() : await db.doc(base + "/" + id).set(obj); setSync("cloud"); }
+  catch { setSync("err"); }
+}
+const fid = f => "f_" + f.start, wid = w => "w_" + w.date;
+async function connect(){
+  if (!window.claude?.use) { setSync("local"); return; }
+  setSync("wait");
+  const to = setTimeout(() => { if (!ready) setSync("local"); }, 10000);
+  try {
+    db = await window.claude.use("db");
+    const user = await window.claude.use("user");
+    if (!db || !user) { db = null; clearTimeout(to); setSync("local"); return; }
+    base = "data/users/" + await user.id();
+    db.collection(base).onSnapshot(snap => {
+      clearTimeout(to);
+      const docs = snap.docs || [];
+      if (!docs.length && snap.metadata?.fromCache) return;
+      const first = !ready; ready = true;
+      if (!docs.length) {                       // nothing online yet: keep what this device has
+        if (first && (S.mode !== "idle" || fasts.length || weights.length)) {
+          write("state", S); fasts.forEach(f => write(fid(f), f)); weights.forEach(w => write(wid(w), w));
+        }
+      } else {
+        let nS = null; const nf = [], nw = [];
+        for (const d of docs) {
+          const k = d.id ?? d.ref?.id ?? "", v = d.data() || {};
+          if (k === "state") nS = {mode: String(v.mode || "idle"), start: +v.start || 0, goal: +v.goal || 16};
+          else if (k.startsWith("f_")) nf.push({start: +v.start, end: +v.end});
+          else if (k.startsWith("w_")) nw.push({date: String(v.date), kg: +v.kg});
+        }
+        if (nS) S = nS;
+        fasts = nf.filter(f => f.start && f.end).sort((a, b) => a.start - b.start);
+        weights = nw.filter(w => w.kg).sort((a, b) => a.date < b.date ? -1 : 1);
+        saveLocal();
+      }
+      const q = pending; pending = []; q.forEach(([id, o]) => write(id, o));
+      setSync("cloud"); render();
+    }, () => { clearTimeout(to); db = null; setSync("local"); });
+  } catch { clearTimeout(to); db = null; setSync("local"); }
+}
+
+/* ---------------- actions ---------------- */
+let undoFn = null, toastTimer;
+function toast(text, undo){
+  $("toastT").textContent = text; undoFn = undo; $("toastU").hidden = !undo;
+  $("toast").classList.add("show"); clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $("toast").classList.remove("show"), 7000);
+}
+$("toastU").onclick = () => { if (undoFn) undoFn(); undoFn = null; $("toast").classList.remove("show"); };
+function setState(n){ S = n; write("state", S); render(); }
+function startFast(at = Date.now()){
+  const prev = {...S};
+  setState({mode: "fasting", start: at, goal: S.goal});
+  toast("Fast started. You've got this.", () => setState(prev));
+}
+function endFast(at = Date.now()){
+  const prev = {...S}, f = {start: S.start, end: at};
+  fasts.push(f); write(fid(f), f);
+  setState({mode: "eating", start: at, goal: S.goal});
+  const h = (f.end - f.start) / H;
+  toast(h >= S.goal ? `${h.toFixed(1)} hour fast done. Enjoy your meal!` : `Fast ended at ${h.toFixed(1)} hours.`, () => {
+    fasts = fasts.filter(x => x !== f); write(fid(f), null); setState(prev);
+  });
+}
+$("mainBtn").onclick = () => S.mode === "fasting" ? endFast() : startFast();
+
+/* edit start time */
+function openEdit(){
+  $("dlgT").textContent = S.mode === "eating" ? "When did you start eating?" : "When did your fast start?";
+  $("dlgIn").value = toInput(S.mode === "idle" ? Date.now() : S.start);
+  $("dlgErr").textContent = ""; $("modal").classList.add("show"); $("dlgIn").focus();
+}
+$("editBtn").onclick = openEdit;
+$("dlgNo").onclick = () => $("modal").classList.remove("show");
+$("modal").onclick = e => { if (e.target === $("modal")) $("modal").classList.remove("show"); };
+$("dlgOk").onclick = () => {
+  const ms = new Date($("dlgIn").value).getTime();
+  if (!ms) return $("dlgErr").textContent = "Pick a date and time.";
+  if (ms > Date.now() + 60e3) return $("dlgErr").textContent = "That's in the future.";
+  if (Date.now() - ms > 72 * H) return $("dlgErr").textContent = "Pick a time within the last 3 days.";
+  const last = fasts[fasts.length - 1];
+  if (S.mode === "eating" && last && ms < last.start + 60e3) return $("dlgErr").textContent = "That's before your last fast started.";
+  $("modal").classList.remove("show");
+  if (S.mode === "idle") startFast(ms);
+  else {
+    const prev = {...S};
+    if (S.mode === "eating" && last && last.end === S.start) {   // moving the end of the last fast too
+      const old = {...last}; last.end = ms; write(fid(last), last);
+      setState({...S, start: ms});
+      toast("Times updated.", () => { last.end = old.end; write(fid(last), last); setState(prev); });
+    } else { setState({...S, start: ms}); toast("Start time updated.", () => setState(prev)); }
+  }
+};
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("modal").classList.remove("show"); });
+
+/* goal */
+const GOALS = [14, 16, 18, 20];
+$("goalSeg").innerHTML = GOALS.map(g => `<button data-g="${g}">${g}:${24 - g}</button>`).join("");
+$("goalSeg").onclick = e => { const g = +e.target.dataset.g; if (g) setState({...S, goal: g}); };
+
+/* weight */
+$("wDate").value = todayStr(); $("wDate").max = todayStr();
+$("wAdd").onclick = () => {
+  const kg = Math.round(parseFloat($("wKg").value) * 10) / 10, date = $("wDate").value || todayStr();
+  if (!(kg >= 20 && kg <= 400)) { $("wKg").focus(); return toast("Enter your weight in kg, e.g. 92.4"); }
+  if (date > todayStr()) return toast("That date is in the future.");
+  const old = weights.find(w => w.date === date), w = {date, kg};
+  weights = weights.filter(x => x.date !== date).concat(w).sort((a, b) => a.date < b.date ? -1 : 1);
+  write(wid(w), w); $("wKg").value = ""; render();
+  toast(`Saved ${kg} kg for ${date}.`, () => {
+    weights = weights.filter(x => x.date !== date).concat(old ? [old] : []).sort((a, b) => a.date < b.date ? -1 : 1);
+    write(wid(w), old || null); render();
+  });
+};
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-del]"); if (!b) return;
+  const [kind, key] = b.dataset.del.split("|");
+  if (kind === "f") {
+    const f = fasts.find(x => String(x.start) === key); if (!f) return;
+    fasts = fasts.filter(x => x !== f); write(fid(f), null); render();
+    toast("Fast removed.", () => { fasts.push(f); fasts.sort((a, b) => a.start - b.start); write(fid(f), f); render(); });
+  } else {
+    const w = weights.find(x => x.date === key); if (!w) return;
+    weights = weights.filter(x => x !== w); write(wid(w), null); render();
+    toast("Weight removed.", () => { weights.push(w); weights.sort((a, b) => a.date < b.date ? -1 : 1); write(wid(w), w); render(); });
+  }
+});
+
+/* ---------------- render (non-animated parts) ---------------- */
+const STAGES = [
+  [0, "Digesting", "Your body is still using food from your last meal."],
+  [4, "Blood sugar settles", "Insulin falls and hunger comes in waves. Drink water."],
+  [8, "Using stored fuel", "The body draws more on stored sugar (glycogen)."],
+  [12, "Fat burning rises", "With less glycogen left, the body leans more on fat."],
+  [16, "Goal reached", "Break the fast with protein and vegetables."],
+];
+const LEVELS = [[0, "Couch mode"], [.25, "Warming up"], [.5, "Fat burning"], [.75, "Getting shredded"], [1, "Bodybuilder"]];
+const levelName = m => LEVELS.filter(l => m >= l[0] - 1e-6).pop()[1];
+const hrs = f => (f.end - f.start) / H;
+
+function render(){
+  [...$("goalSeg").children].forEach(b => b.classList.toggle("on", +b.dataset.g === S.goal));
+  $("planNote").textContent = `${S.goal} hours fasting, ${24 - S.goal} hours to eat. For example: eat from 12:00 pm to ${((12 + 24 - S.goal) % 12) || 12}:00 ${12 + 24 - S.goal >= 24 ? "am" : "pm"}.`;
+  $("ticks").innerHTML = [0, .25, .5, .75, 1].map(f => `<span>${Math.round((S.mode === "eating" ? 24 - S.goal : S.goal) * f)}h</span>`).join("");
+  $("editBtn").textContent = S.mode === "idle" ? "Started earlier?" : "Edit start time";
+
+  // stats
+  const done = fasts.filter(f => hrs(f) >= S.goal - .01);
+  let streak = 0;
+  for (let i = fasts.length - 1; i >= 0; i--) { if (hrs(fasts[i]) >= S.goal - .01) streak++; else break; }
+  const lastEnd = fasts.length ? fasts[fasts.length - 1].end : 0;
+  if (lastEnd && Date.now() - lastEnd > 40 * H && S.mode !== "fasting") streak = 0;
+  const last7 = fasts.slice(-7);
+  $("stStreak").textContent = streak;
+  $("stDone").textContent = done.length;
+  $("stLong").textContent = (fasts.length ? Math.max(...fasts.map(hrs)) : 0).toFixed(1) + " h";
+  $("stAvg").textContent = (last7.length ? last7.reduce((s, f) => s + hrs(f), 0) / last7.length : 0).toFixed(1) + " h";
+
+  // history bars
+  const recent = fasts.slice(-14), top = Math.max(S.goal + 4, ...recent.map(hrs));
+  $("hist").innerHTML = recent.length
+    ? recent.map(f => { const h = hrs(f); return `<div class="col" title="${h.toFixed(1)} h"><div class="b ${h >= S.goal - .01 ? "ok" : ""}" style="height:${h / top * 85}%"></div><div class="d">${new Date(f.end).getDate()}</div></div>`; }).join("")
+      + `<div class="goal" style="bottom:calc(${S.goal / top * 85}% + 24px)"><span>${S.goal} h goal</span></div>`
+    : `<p class="empty">Finished fasts show up here as bars. Hit the dashed line to count towards your streak.</p>`;
+  $("fastList").innerHTML = fasts.slice(-5).reverse().map(f => `<li><span>${dayName(f.start)} <small>${tm(f.start)} – ${tm(f.end)}</small></span><span><b>${hrs(f).toFixed(1)} h</b> <button class="x" data-del="f|${f.start}" aria-label="Remove this fast">Remove</button></span></li>`).join("");
+
+  // weight
+  const ws = weights;
+  if (ws.length) {
+    const a = ws[0], z = ws[ws.length - 1], ch = z.kg - a.kg;
+    $("wsum").innerHTML = `<div>Started<b>${a.kg.toFixed(1)}</b></div><div>Now<b>${z.kg.toFixed(1)}</b></div><div>Change<b class="${ch <= 0 ? "down" : "up"}">${ch <= 0 ? "−" : "+"}${Math.abs(ch).toFixed(1)} kg</b></div>`;
+  } else $("wsum").innerHTML = `<p class="empty">Weigh yourself in the morning and save it here to watch it drop.</p>`;
+  $("wList").innerHTML = ws.slice(-5).reverse().map(w => `<li><span>${w.date}</span><span><b>${w.kg.toFixed(1)} kg</b> <button class="x" data-del="w|${w.date}" aria-label="Remove this weight">Remove</button></span></li>`).join("");
+  drawW();
+  tickText(true);
+}
+
+function drawW(){
+  const svg = $("wchart"), W = svg.clientWidth || 300, Ht = 150, ws = weights.slice(-30);
+  if (ws.length < 2) { svg.innerHTML = ""; svg.style.display = "none"; return; }
+  svg.style.display = "block";
+  const ks = ws.map(w => w.kg), lo = Math.min(...ks) - .5, hi = Math.max(...ks) + .5;
+  const x = i => 16 + i * (W - 32) / (ws.length - 1), y = k => 12 + (hi - k) / (hi - lo) * (Ht - 36);
+  const pts = ws.map((w, i) => `${x(i)},${y(w.kg)}`).join(" ");
+  svg.setAttribute("viewBox", `0 0 ${W} ${Ht}`);
+  svg.innerHTML = `<polyline points="${pts}" fill="none" stroke="var(--hero)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`
+    + ws.map((w, i) => `<circle cx="${x(i)}" cy="${y(w.kg)}" r="4" fill="var(--hero)"/>`).join("")
+    + `<text x="16" y="${Ht - 4}" font-size="13" fill="var(--mute)">${ws[0].date}</text><text x="${W - 16}" y="${Ht - 4}" font-size="13" fill="var(--mute)" text-anchor="end">${ws[ws.length - 1].date}</text>`;
+}
+const roW = new ResizeObserver(drawW); roW.observe($("wchart"));
+
+/* readout text, once a second */
+let lastSec = -1;
+function tickText(force){
+  const now = Date.now(), sec = Math.floor(now / 1000);
+  if (!force && sec === lastSec) return; lastSec = sec;
+  const d = new Date(now);
+  $("hh").setAttribute("transform", `rotate(${(d.getHours() % 12) * 30 + d.getMinutes() / 2})`);
+  $("mh").setAttribute("transform", `rotate(${d.getMinutes() * 6})`);
+  const go = $("mainBtn");
+  go.classList.remove("pulse");
+  if (S.mode === "fasting") {
+    const el = now - S.start, goalMs = S.goal * H, p = el / goalMs;
+    $("modeLbl").textContent = p >= 1 ? "Goal reached, still fasting" : "Fasting";
+    $("clock").textContent = dur(el);
+    $("subl").textContent = p >= 1 ? `${S.goal} hours done at ${tm(S.start + goalMs)}. Eat whenever you're ready.` : `${dur(goalMs - el)} to go · you can eat at ${tm(S.start + goalMs)}`;
+    $("barfill").style.width = clamp(p) * 100 + "%";
+    go.textContent = "End fast, start eating";
+    if (p >= 1) go.classList.add("pulse");
+    const h = el / H;
+    $("stages").innerHTML = STAGES.map((s, i) => { const nx = STAGES[i + 1]?.[0] ?? 99, cls = h >= nx ? "done" : h >= s[0] ? "now" : "";
+      return `<div class="stg ${cls}"><div class="h">${s[0]}${nx < 99 ? "–" + nx : "+"} h</div><div><div class="t">${s[1]}</div><p>${s[2]}</p></div></div>`; }).join("");
+  } else if (S.mode === "eating") {
+    const win = (24 - S.goal) * H, el = now - S.start, left = win - el;
+    $("modeLbl").textContent = left > 0 ? "Eating window" : "Eating window closed";
+    $("clock").textContent = left > 0 ? dur(left) : dur(-left);
+    $("subl").textContent = left > 0 ? `left to eat · start fasting by ${tm(S.start + win)}` : `past your window. Start your fast now.`;
+    $("barfill").style.width = clamp(el / win) * 100 + "%";
+    go.textContent = "Start fast now";
+    if (left <= 0) go.classList.add("pulse");
+    stagesIdle("You're eating now. The next fast starts at " + tm(S.start + win) + ".");
+  } else {
+    $("modeLbl").textContent = "Ready to fast";
+    $("clock").textContent = "00:00:00";
+    $("subl").textContent = "Tap start when you finish your last meal.";
+    $("barfill").style.width = "0%";
+    go.textContent = "Start fast";
+    stagesIdle("Start a fast to see where your body is, hour by hour.");
+  }
+}
+function stagesIdle(msg){
+  $("stages").innerHTML = `<p class="empty">${msg}</p>` + STAGES.map(s => `<div class="stg"><div class="h">${s[0]} h</div><div><div class="t">${s[1]}</div><p>${s[2]}</p></div></div>`).join("");
+}
+
+/* ---------------- character animation ---------------- */
+const W2 = ph => (1 - Math.cos(2 * Math.PI * ph)) / 2;
+const STAND = {la: [7, 5], ra: [7, 5], ll: [4, 0, 1], rl: [4, 0, 1], lift: 0, lean: 0};
+const EX = [
+  {n: "Jumping jacks", d: .9, f: ph => { const w = W2(ph); return {la: [10 + 152 * w, 14 + 158 * w], ra: [10 + 152 * w, 14 + 158 * w], ll: [3 + 20 * w, 3 + 14 * w, 1], rl: [3 + 20 * w, 3 + 14 * w, 1], lift: 12 * Math.abs(Math.sin(2 * Math.PI * ph)), effort: .6}; }},
+  {n: "Bicep curls", d: 1.6, prop: "db", f: ph => { const w = W2(ph); return {la: [10, 10 - 165 * w], ra: [10, 10 - 165 * w], flex: w, effort: w}; }},
+  {n: "Squats", d: 2.1, f: ph => { const w = W2(ph); return {la: [L(7, 28, w), L(5, -118, w)], ra: [L(7, 28, w), L(5, -118, w)], ll: [L(4, 34, w), L(0, -6, w), L(1, .42, w)], rl: [L(4, 34, w), L(0, -6, w), L(1, .42, w)], effort: w}; }},
+  {n: "Skipping rope", d: .55, rope: true, f: ph => ({la: [24, 72], ra: [24, 72], ll: [3, 0, 1], rl: [3, 0, 1], lift: 15 * Math.sin(Math.PI * ph), effort: .5})},
+  {n: "Shoulder press", d: 1.8, prop: "db", f: ph => { const w = W2(ph); return {la: [L(92, 168, w), L(176, 178, w)], ra: [L(92, 168, w), L(176, 178, w)], effort: w}; }},
+  {n: "Boxing", d: .9, f: ph => { const left = ph < .5, w = W2((ph * 2) % 1), g = [24, -150], p = [L(24, -26, w), L(-150, -48, w)];
+      return {la: left ? p : g, ra: left ? g : p, fistL: left ? 1 + .5 * w : 1, fistR: left ? 1 : 1 + .5 * w, lean: (left ? -5 : 5) * w, ll: [10, 0, 1], rl: [10, 0, 1], effort: w}; }},
+  {n: "High knees", d: .7, f: ph => { const left = ph < .5, w = W2((ph * 2) % 1);
+      const up = [4, -4, L(1, .2, w)], dn = [4, 0, 1], aF = [L(12, -6, w), L(-40, -125, w)], aB = [L(12, 24, w), L(-40, -20, w)];
+      return {ll: left ? up : dn, rl: left ? dn : up, la: left ? aB : aF, ra: left ? aF : aB, lift: 5 * w, effort: .7}; }},
+  {n: "Lateral raises", d: 1.9, prop: "db", f: ph => { const w = W2(ph); return {la: [L(6, 88, w), L(6, 94, w)], ra: [L(6, 88, w), L(6, 94, w)], effort: w}; }},
+];
+const EAT = {n: "Refuel", d: 3.2, prop: "bowl", f: ph => { const w = smooth(.2, .45, ph) * (1 - smooth(.6, .85, ph)); return {la: [16, -92], ra: [L(12, -12, w), L(-70, -168, w)], mouth: w}; }};
+const IDLE = {n: "Ready", d: 2.4, f: ph => ({la: [7, 5], ra: [150, 160 + 22 * Math.sin(2 * Math.PI * ph * 2)], ll: [4, 0, 1], rl: [4, 0, 1]})};
+const CYCLE = 9;  // seconds per exercise
+const SAYINGS = ["No snacks!", "Burn it!", "Stay strong", "Water only", "Feel the burn", "One more rep"];
+
+let mShown = 0, preview = null;
+$("previewBtn").onclick = () => { preview = {t0: performance.now()}; $("previewBtn").disabled = true; };
+
+function poseFor(now){
+  // returns [exercise, phase, fitness target, tally text, chip]
+  if (preview) {
+    const t = (now - preview.t0) / 1000, P = 16;
+    if (t > P + 2) { preview = null; $("previewBtn").disabled = false; }
+    else {
+      const ex = EX[Math.floor(t / 2) % EX.length];
+      return {ex, ph: (t / ex.d) % 1, m: clamp(t / P), chip: `Preview · hour ${Math.min(16, Math.floor(clamp(t / P) * 16))} of 16 · ${ex.n}`, tally: "", say: ""};
+    }
+  }
+  if (S.mode === "fasting") {
+    const t = (Date.now() - S.start) / 1000, i = Math.floor(t / CYCLE) % EX.length, ex = EX[i], local = t % CYCLE;
+    const cycles = Math.floor(t / CYCLE), counts = EX.map((e, j) => {
+      const full = cycles > j ? Math.floor((cycles - 1 - j) / EX.length) + 1 : 0;
+      return full * Math.floor(CYCLE / e.d) + (j === i ? Math.floor(local / e.d) : 0);
+    });
+    const tally = "Done this fast: " + EX.map((e, j) => [counts[j], e.n.toLowerCase()]).filter(c => c[0] > 0).sort((a, b) => b[0] - a[0]).slice(0, 3).map(c => `${c[0].toLocaleString()} ${c[1]}`).join(" · ");
+    const sayI = Math.floor(t / 23);
+    return {ex, ph: (local / ex.d) % 1, m: clamp(t / (S.goal * 3600)), chip: `Now: ${ex.n} · rep ${Math.floor(local / ex.d) + 1}`, tally, say: (t % 23) < 3 ? SAYINGS[sayI % SAYINGS.length] : ""};
+  }
+  if (S.mode === "eating") {
+    const last = fasts[fasts.length - 1], m = last ? clamp(hrs(last) / S.goal) : 0;
+    const t = (Date.now() - S.start) / 1000;
+    return {ex: EAT, ph: (t / EAT.d) % 1, m, chip: "Eating window · refuelling", tally: last ? `Last fast: ${hrs(last).toFixed(1)} h. Gains kept!` : "", say: ""};
+  }
+  const t = now / 1000;
+  return {ex: IDLE, ph: (t / IDLE.d) % 1, m: 0, chip: "Ready when you are", tally: "Start a fast and watch me work out for 16 hours.", say: ""};
+}
+
+const SVGNS = "http://www.w3.org/2000/svg";
+function mk(tag, attrs, parent){ const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; }
+const set = (el, a) => { for (const k in a) el.setAttribute(k, a[k]); };
+const f1 = v => Math.round(v * 10) / 10;
+const pt = p => f1(p[0]) + " " + f1(p[1]);
+const OUT = "#a5603b", SHADE = "#c98257", SKIN = "#f3bd95", HI = "#ffe0c4";
+
+// A tapered, rounded limb from A (half-width wA) to B (half-width wB) with a muscle bulge near t.
+function cap(A, B, wA, wB, bul, t){
+  const dx = B[0] - A[0], dy = B[1] - A[1], len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+  const M = [A[0] + dx * t, A[1] + dy * t], wM = L(wA, wB, t) + bul;
+  const p = (P, w, s) => [P[0] + nx * w * s, P[1] + ny * w * s];
+  const a1 = p(A, wA, 1), m1 = p(M, wM, 1), b1 = p(B, wB, 1), b2 = p(B, wB, -1), m2 = p(M, wM, -1), a2 = p(A, wA, -1);
+  const c = (mm, a, b) => [2 * mm[0] - (a[0] + b[0]) / 2, 2 * mm[1] - (a[1] + b[1]) / 2];
+  return `M${pt(a1)} Q${pt(c(m1, a1, b1))} ${pt(b1)} A${f1(wB)} ${f1(wB)} 0 0 0 ${pt(b2)} Q${pt(c(m2, a2, b2))} ${pt(a2)} A${f1(wA)} ${f1(wA)} 0 0 0 ${pt(a1)}Z`;
+}
+// outline goes in a layer behind all of a limb's fills, so joints blend instead of showing seams
+function limb(g, gOut){
+  return {o: mk("path", {fill: OUT, stroke: OUT, "stroke-width": 4.8, "stroke-linejoin": "round"}, gOut),
+          b: mk("path", {fill: "url(#skinL)"}, g),
+          s: mk("path", {fill: SHADE, opacity: .42}, g),
+          d: mk("path", {fill: "none", stroke: OUT, "stroke-width": 2, "stroke-linecap": "round"}, g)};
+}
+function setLimb(o, A, B, wA, wB, bul, t, def){
+  const dd = cap(A, B, wA, wB, bul, t);
+  o.b.setAttribute("d", dd); o.o.setAttribute("d", dd);
+  const dx = B[0] - A[0], dy = B[1] - A[1], len = Math.hypot(dx, dy) || 1;
+  let nx = -dy / len, ny = dx / len;
+  if (nx < -.05 || (Math.abs(nx) <= .05 && ny < 0)) { nx = -nx; ny = -ny; }   // light comes from the top-left window
+  const sh = (P, w) => [P[0] + nx * w * .48, P[1] + ny * w * .48];
+  o.s.setAttribute("d", cap(sh(A, wA), sh(B, wB), wA * .46, wB * .46, bul * .5, t));
+  if (def > .02) {
+    const q = s => { const w = L(wA, wB, s) + bul * Math.max(0, 1 - Math.abs(s - t) * 3); return [A[0] + dx * s - nx * w * .32, A[1] + dy * s - ny * w * .32]; };
+    o.d.setAttribute("d", `M${pt(q(t - .2))} Q${pt(q(t))} ${pt(q(t + .2))}`); o.d.setAttribute("opacity", def);
+  } else o.d.setAttribute("opacity", 0);
+}
+
+/* build the character once */
+const rig = $("rig"), R = {};
+for (const s of ["L", "R"]) {
+  const gO = mk("g", {}, rig), gF = mk("g", {}, rig);
+  R["th" + s] = limb(gF, gO); R["ca" + s] = limb(gF, gO);
+  R["shoe" + s] = mk("path", {fill: "#fff", stroke: "#2a2a35", "stroke-width": 2.5, "stroke-linejoin": "round"}, rig);
+  R["sole" + s] = mk("path", {stroke: "#e5473a", "stroke-width": 3.5, "stroke-linecap": "round"}, rig);
+  R["lace" + s] = mk("path", {stroke: "#2a2a35", "stroke-width": 1.6, "stroke-linecap": "round"}, rig);
+}
+const up = mk("g", {}, rig);
+R.neck = mk("path", {fill: SKIN, stroke: OUT, "stroke-width": 2.4}, up);
+R.torso = mk("path", {fill: "url(#skin)", stroke: OUT, "stroke-width": 2.5, "stroke-linejoin": "round"}, up);
+R.serr = mk("path", {fill: "none", stroke: OUT, "stroke-width": 2, "stroke-linecap": "round"}, up);
+R.shorts = mk("path", {fill: "#2340c4", stroke: "#172c8c", "stroke-width": 2.5, "stroke-linejoin": "round"}, up);
+R.stripe = mk("path", {fill: "none", stroke: "#fff", "stroke-width": 3, "stroke-linecap": "round", opacity: .85}, up);
+R.band = mk("path", {fill: "#1b2f99", stroke: "#172c8c", "stroke-width": 2}, up);
+R.bellyG = mk("g", {}, up);
+R.belly = mk("ellipse", {cx: 0, cy: 0, fill: SKIN, stroke: OUT, "stroke-width": 2.5}, R.bellyG);
+R.bellyS = mk("ellipse", {fill: SHADE, opacity: .33}, R.bellyG);
+R.bellyH = mk("ellipse", {fill: HI, opacity: .55}, R.bellyG);
+R.navel = mk("path", {fill: "none", stroke: OUT, "stroke-width": 2.4, "stroke-linecap": "round"}, up);
+R.pecG = mk("g", {}, up);
+R.pecL = mk("path", {fill: SHADE, stroke: OUT, "stroke-width": 2, "stroke-linejoin": "round"}, R.pecG);
+R.pecR = mk("path", {fill: SHADE, stroke: OUT, "stroke-width": 2, "stroke-linejoin": "round"}, R.pecG);
+R.absG = mk("g", {stroke: OUT, "stroke-width": 1.8}, up);
+R.abs = [-74, -60, -46].flatMap(y => [-1, 1].map(s => mk("rect", {x: s < 0 ? -16 : 3, y, width: 13, height: 12, rx: 4.5, fill: SHADE, "fill-opacity": .32}, R.absG)));
+R.obl = mk("path", {fill: "none", "stroke-linecap": "round"}, R.absG);
+R.head = mk("g", {}, up);
+R.earL = mk("ellipse", {fill: SKIN, stroke: OUT, "stroke-width": 2.2}, R.head);
+R.earR = mk("ellipse", {fill: SKIN, stroke: OUT, "stroke-width": 2.2}, R.head);
+R.face = mk("path", {fill: "url(#skin)", stroke: OUT, "stroke-width": 2.5, "stroke-linejoin": "round"}, R.head);
+R.jowl = mk("path", {fill: SHADE}, R.head);
+R.chin2 = mk("path", {fill: "none", stroke: OUT, "stroke-width": 2, "stroke-linecap": "round"}, R.head);
+R.blushL = mk("ellipse", {fill: "#f29a86", opacity: .55}, R.head);
+R.blushR = mk("ellipse", {fill: "#f29a86", opacity: .55}, R.head);
+R.hair = mk("path", {fill: "#2e1c14", stroke: "#1d110c", "stroke-width": 1.5, "stroke-linejoin": "round"}, R.head);
+R.hband = mk("rect", {fill: "#fff", stroke: "#e5473a", "stroke-width": 1.5, rx: 3}, R.head);
+for (const s of ["L", "R"]) {
+  R["ew" + s] = mk("ellipse", {fill: "#fff", stroke: OUT, "stroke-width": 1.4}, R.head);
+  R["pu" + s] = mk("circle", {r: 2.8, fill: "#2a1a14"}, R.head);
+  R["gl" + s] = mk("circle", {r: 1, fill: "#fff"}, R.head);
+  R["br" + s] = mk("path", {fill: "none", stroke: "#2e1c14", "stroke-width": 3.6, "stroke-linecap": "round"}, R.head);
+}
+R.nose = mk("path", {fill: "none", stroke: SHADE, "stroke-width": 2.4, "stroke-linecap": "round"}, R.head);
+R.mouth = mk("path", {stroke: OUT, "stroke-width": 2, "stroke-linejoin": "round"}, R.head);
+R.teeth = mk("path", {stroke: OUT, "stroke-width": 1.4}, R.head);
+for (const s of ["L", "R"]) {
+  const gO = mk("g", {}, up);
+  R["deo" + s] = mk("ellipse", {fill: OUT, stroke: OUT, "stroke-width": 4.8}, gO);
+  const gF = mk("g", {}, up);
+  R["ua" + s] = limb(gF, gO); R["fa" + s] = limb(gF, gO);
+  R["de" + s] = mk("ellipse", {fill: "url(#skinL)", stroke: OUT, "stroke-width": 2}, gF);
+  R["tb" + s] = mk("ellipse", {fill: SKIN, stroke: OUT, "stroke-width": 2}, up);
+  R["hd" + s] = mk("circle", {fill: SKIN, stroke: OUT, "stroke-width": 2.4}, up);
+  const db = R["db" + s] = mk("g", {}, up);
+  mk("rect", {x: -17, y: -2.5, width: 34, height: 5, rx: 2, fill: "#2b2b33"}, db);
+  mk("rect", {x: -22, y: -11, width: 9, height: 22, rx: 2.5, fill: "#3d3d48", stroke: "#22222a", "stroke-width": 1.5}, db);
+  mk("rect", {x: 13, y: -11, width: 9, height: 22, rx: 2.5, fill: "#3d3d48", stroke: "#22222a", "stroke-width": 1.5}, db);
+  mk("rect", {x: -20, y: -9, width: 3, height: 7, rx: 1, fill: "#6b6b7a"}, db);
+  const bw = R["bw" + s] = mk("g", {}, up);
+  mk("path", {d: "M-22 -2 h44 a22 17 0 0 1 -44 0z", fill: "#fff", stroke: "#2a2a35", "stroke-width": 2.5}, bw);
+  mk("path", {d: "M-16 -3 q6 -9 13 -2 q6 -10 15 0", fill: "#5aa94a", stroke: "#2f6e2a", "stroke-width": 1.5}, bw);
+  mk("circle", {cx: 4, cy: -6, r: 4, fill: "#e5473a"}, bw);
+}
+
+/* effects: sweat, landing dust, level-up sparkles */
+const fxG = $("fx"), fxB = $("fxBack");
+const pool = (n, tag, attrs, g) => Array.from({length: n}, () => ({el: mk(tag, {...attrs, opacity: 0}, g), life: 0}));
+const drops = pool(16, "path", {fill: "#d6efff", stroke: "#86bde8", "stroke-width": 1.2}, fxG);
+const dust = pool(8, "ellipse", {fill: "#f6d3c4"}, fxB);
+const stars = pool(18, "path", {fill: "#fff6c4", stroke: "#ffc93c", "stroke-width": 1.4, "stroke-linejoin": "round"}, fxG);
+const spawn = (arr, o) => { const p = arr.find(q => q.life <= 0) || arr[0]; Object.assign(p, o); return p; };
+const rnd = (a, b) => a + Math.random() * (b - a);
+let sweatAcc = 0;
+function burst(x, y){
+  for (let i = 0; i < stars.length; i++) {
+    const a = (i / stars.length) * Math.PI * 2 + rnd(-.2, .2), v = rnd(90, 210);
+    spawn(stars, {x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 1, max: rnd(1, 1.5), rot: rnd(0, 90), s: rnd(.7, 1.3)});
+  }
+}
+function stepFx(dt){
+  for (const p of drops) { if (p.life <= 0) continue; p.life -= dt / .9; p.vy += 430 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    set(p.el, {d: `M${f1(p.x)} ${f1(p.y - 5)} q3.5 5 0 7.5 q-3.5 -2.5 0 -7.5z`, opacity: Math.max(0, p.life)}); }
+  for (const p of dust) { if (p.life <= 0) continue; p.life -= dt / .55; const k = 1 - p.life;
+    set(p.el, {cx: f1(p.x + p.dir * k * 18), cy: f1(p.y - k * 6), rx: f1(5 + k * 16), ry: f1(3 + k * 6), opacity: Math.max(0, p.life * .6)}); }
+  for (const p of stars) { if (p.life <= 0) continue; p.life -= dt / p.max; p.vy += 120 * dt; p.vx *= .985; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += 200 * dt;
+    const r = 7 * p.s * (.5 + p.life), i = r * .28;
+    set(p.el, {d: `M0 ${-r} L${i} ${-i} L${r} 0 L${i} ${i} L0 ${r} L${-i} ${i} L${-r} 0 L${-i} ${-i}Z`, transform: `translate(${f1(p.x)} ${f1(p.y)}) rotate(${f1(p.rot)})`, opacity: Math.max(0, Math.min(1, p.life * 1.6))}); }
+}
+
+/* springs give the body weight: belly jiggle, head bob, squash on landing */
+const sp = {jig: {x: 0, v: 0}, head: {x: 0, v: 0}, sq: {x: 0, v: 0}};
+const spring = (s, k, c, f, dt) => { s.v += (-k * s.x - c * s.v + f) * dt; s.x = clamp(s.x + s.v * dt, -14, 14); };
+let pHy = null, pVel = 0, pLift = 0;
+
+function shoe(s, foot, hy){
+  const sg = s === "L" ? -1 : 1, x = foot[0] + sg * 2, y = foot[1] + hy;
+  R["shoe" + s].setAttribute("d", `M${f1(x - sg * 9)} ${f1(y - 9)} Q${f1(x)} ${f1(y - 13)} ${f1(x + sg * 8)} ${f1(y - 7)} Q${f1(x + sg * 21)} ${f1(y - 5)} ${f1(x + sg * 21)} ${f1(y + 3)} L${f1(x - sg * 13)} ${f1(y + 3)} Q${f1(x - sg * 15)} ${f1(y - 5)} ${f1(x - sg * 9)} ${f1(y - 9)}Z`);
+  R["sole" + s].setAttribute("d", `M${f1(x - sg * 13)} ${f1(y + 4)} L${f1(x + sg * 20)} ${f1(y + 4)}`);
+  R["lace" + s].setAttribute("d", `M${f1(x - sg * 2)} ${f1(y - 9)} l${sg * 5} 3 M${f1(x + sg * 3)} ${f1(y - 8)} l${sg * 5} 3`);
+}
+
+function draw(P, m, eff, dt, working){
+  const lean = P.lean || 0, lift = P.lift || 0;
+  const sh = L(36, 52, m), ch = L(sh - 3, sh - 9, m), wa = L(48, 23, m), hipH = L(36, 25, m), nw = L(14, 17, m), trap = L(0, 9, m);
+  const TH = 54, SHN = 50, UA = 44, FA = 40, hx = L(17, 15, m), r = Math.PI / 180;
+  const legPt = (s, [t, sn, f]) => { const sg = s === "L" ? -1 : 1;
+    const k = [sg * hx + sg * TH * Math.sin(t * r), TH * Math.cos(t * r) * f];
+    return {hip: [sg * hx, 0], knee: k, foot: [k[0] + sg * SHN * Math.sin(sn * r), k[1] + SHN * Math.cos(sn * r)]}; };
+  const lL = legPt("L", P.ll || STAND.ll), lR = legPt("R", P.rl || STAND.rl);
+  const hy = 96 - Math.max(lL.foot[1], lR.foot[1]) - lift;
+
+  // physics
+  if (pHy === null) pHy = hy;
+  const vel = (hy - pHy) / dt, acc = clamp((vel - pVel) / dt, -6000, 6000);
+  pHy = hy; pVel = vel;
+  spring(sp.jig, 170, 9, -acc * .012, dt);
+  spring(sp.head, 260, 17, -acc * .004, dt);
+  if (pLift > 3 && lift < .8) {
+    sp.sq.v += 2.4;
+    for (const l of [lL, lR]) for (const dir of [-1, 1]) spawn(dust, {x: l.foot[0] + dir * 8, y: 98, dir, life: 1});
+  }
+  pLift = lift;
+  spring(sp.sq, 190, 11, 0, dt);
+  const sq = clamp(sp.sq.x, -1, 1) * .07, jig = sp.jig.x * (1 - m);
+
+  // legs and shoes (world space)
+  const W = p => [p[0], p[1] + hy], legDef = smooth(.5, 1, m);
+  for (const [s, l] of [["L", lL], ["R", lR]]) {
+    setLimb(R["th" + s], W(l.hip), W(l.knee), L(21, 18.5, m), L(13, 12, m), L(4, 6.5, m), .35, legDef);
+    setLimb(R["ca" + s], W(l.knee), W(l.foot), L(12.5, 11.5, m), L(8, 7.5, m), L(2, 6, m), .3, legDef * .8);
+    shoe(s, l.foot, hy);
+  }
+  set($("shadow"), {rx: f1(48 + 26 * (1 - m) - lift * .8), opacity: f1(.45 - lift / 70)});
+  up.setAttribute("transform", `translate(0 ${f1(hy)}) rotate(${f1(lean)}) scale(${(1 + sq).toFixed(3)} ${(1 - sq).toFixed(3)})`);
+
+  // torso: pear-shaped belly -> V-taper with traps
+  R.neck.setAttribute("d", `M${-nw} -156 L${-nw} -124 L${nw} -124 L${nw} -156Z`);
+  R.torso.setAttribute("d", `M${f1(-nw)} -131 C${f1(-nw - 10)} ${f1(-126 + trap * .2)} ${f1(-sh + 6)} ${f1(-124 + trap)} ${f1(-sh)} -114`
+    + ` C${f1(-sh - 5)} -104 ${f1(-sh + 2)} -94 ${f1(-ch)} -86 C${f1(-ch - L(10, 0, m))} -70 ${f1(-wa - L(12, 0, m))} -56 ${f1(-wa)} -36`
+    + ` C${f1(-wa + 1)} -20 ${f1(-hipH)} -12 ${f1(-hipH)} 0 L${f1(hipH)} 0 C${f1(hipH)} -12 ${f1(wa - 1)} -20 ${f1(wa)} -36`
+    + ` C${f1(wa + L(12, 0, m))} -56 ${f1(ch + L(10, 0, m))} -70 ${f1(ch)} -86 C${f1(sh - 2)} -94 ${f1(sh + 5)} -104 ${f1(sh)} -114`
+    + ` C${f1(sh - 6)} ${f1(-124 + trap)} ${f1(nw + 10)} ${f1(-126 + trap * .2)} ${f1(nw)} -131Z`);
+  set(R.serr, {d: [-1, 1].map(s => `M${f1(s * (ch - 3))} -82 l${-s * 7} 4 M${f1(s * (ch - 2))} -73 l${-s * 7} 4`).join(" "), opacity: f1(smooth(.6, 1, m))});
+
+  // shorts follow the thighs
+  const half = l => [l.hip[0] + (l.knee[0] - l.hip[0]) * .5, l.hip[1] + (l.knee[1] - l.hip[1]) * .5];
+  const a = half(lL), b = half(lR), w = L(21, 18.5, m) * .95;
+  R.shorts.setAttribute("d", `M${f1(-hipH - 4)} -12 L${f1(hipH + 4)} -12 L${f1(b[0] + w)} ${f1(b[1])} L${f1(b[0] - w)} ${f1(b[1])} Q0 20 ${f1(a[0] + w)} ${f1(a[1])} L${f1(a[0] - w)} ${f1(a[1])}Z`);
+  R.stripe.setAttribute("d", `M${f1(-hipH - 3)} -8 L${f1(a[0] - w + 2)} ${f1(a[1] - 2)} M${f1(hipH + 3)} -8 L${f1(b[0] + w - 2)} ${f1(b[1] - 2)}`);
+  R.band.setAttribute("d", `M${f1(-hipH - 4)} -16 L${f1(hipH + 4)} -16 L${f1(hipH + 4)} -9 L${f1(-hipH - 4)} -9Z`);
+
+  // belly hangs over the waistband and jiggles
+  const s1 = smooth(0, .8, m), bRx = L(52, 6, s1), bRy = L(46, 6, s1), bcy = L(-32, -40, m);
+  set(R.bellyG, {transform: `translate(0 ${f1(bcy + jig * .9)}) scale(${f1((1 + sq * 1.5 - jig * .004) * 100) / 100} ${f1((1 - sq * 1.5 + jig * .006) * 100) / 100})`, opacity: f1(1 - smooth(.55, .8, m))});
+  set(R.belly, {rx: f1(bRx), ry: f1(bRy)});
+  set(R.bellyS, {cx: f1(bRx * .22), cy: f1(bRy * .18), rx: f1(bRx * .72), ry: f1(bRy * .76)});
+  set(R.bellyH, {cx: f1(-bRx * .38), cy: f1(-bRy * .4), rx: f1(bRx * .28), ry: f1(bRy * .2)});
+  const ny = L(bcy + bRy * .3 + jig, -30, smooth(.5, .9, m));
+  R.navel.setAttribute("d", `M-4 ${f1(ny)} q4 5 8 0`);
+
+  // chest: soft and low -> big and square
+  const pw = L(26, 40, m), py = L(-68, -84, m);
+  const pec = s => `M${s * 2} -106 C${f1(s * pw * .55)} -110 ${f1(s * (pw + 3))} -104 ${f1(s * pw)} ${f1(py + 2)} C${f1(s * pw * .85)} ${f1(py + L(12, 7, m))} ${s * 12} ${f1(py + L(10, 6, m))} ${s * 2} ${f1(py - L(0, 4, m))}Z`;
+  R.pecL.setAttribute("d", pec(-1)); R.pecR.setAttribute("d", pec(1));
+  set(R.pecG, {transform: `translate(0 ${f1(jig * .6)})`, "fill-opacity": f1(L(.22, .4, m)), "stroke-opacity": f1(L(.45, .95, m))});
+  R.absG.setAttribute("opacity", f1(smooth(.55, 1, m)));
+  R.obl.setAttribute("d", `M${f1(-wa + 1)} -60 Q${f1(-wa + 4)} -40 -18 -28 M${f1(wa - 1)} -60 Q${f1(wa - 4)} -40 18 -28`);
+
+  // head: round with jowls and double chin -> square jaw
+  const hc = -168 + sp.head.x, hw = L(31, 25, m), jw = L(30, 12, m), by = hc + L(30, 28, m), jy = L(26, 12, m);
+  R.face.setAttribute("d", `M${f1(-hw)} ${f1(hc)} A${f1(hw)} ${f1(hw * 1.05)} 0 0 1 ${f1(hw)} ${f1(hc)} C${f1(hw)} ${f1(hc + jy)} ${f1(jw)} ${f1(by)} 0 ${f1(by)} C${f1(-jw)} ${f1(by)} ${f1(-hw)} ${f1(hc + jy)} ${f1(-hw)} ${f1(hc)}Z`);
+  set(R.jowl, {d: `M${f1(-hw * .85)} ${f1(hc + 12)} C${f1(-hw * .7)} ${f1(by)} ${f1(hw * .7)} ${f1(by)} ${f1(hw * .85)} ${f1(hc + 12)} C${f1(hw * .4)} ${f1(by - 6)} ${f1(-hw * .4)} ${f1(by - 6)} ${f1(-hw * .85)} ${f1(hc + 12)}Z`, opacity: f1(.32 * (1 - m))});
+  set(R.chin2, {d: `M-15 ${f1(by + 3 + jig * .3)} Q0 ${f1(by + 11 + jig * .4)} 15 ${f1(by + 3 + jig * .3)}`, opacity: f1(1 - smooth(0, .6, m))});
+  set(R.earL, {cx: f1(-hw + 1), cy: f1(hc + 3), rx: 6, ry: 9}); set(R.earR, {cx: f1(hw - 1), cy: f1(hc + 3), rx: 6, ry: 9});
+  R.hair.setAttribute("d", `M${f1(-hw - 1)} ${f1(hc - 4)} C${f1(-hw - 2)} ${f1(hc - hw - 10)} ${f1(-hw * .2)} ${f1(hc - hw - 20)} ${f1(hw * .45)} ${f1(hc - hw - 14)} C${f1(hw + 4)} ${f1(hc - hw - 10)} ${f1(hw + 3)} ${f1(hc - hw * .4)} ${f1(hw + 1)} ${f1(hc - 4)} C${f1(hw * .7)} ${f1(hc - hw * .62)} ${f1(hw * .1)} ${f1(hc - hw * .5)} ${f1(-hw * .25)} ${f1(hc - hw * .62)} C${f1(-hw * .6)} ${f1(hc - hw * .5)} ${f1(-hw * .9)} ${f1(hc - hw * .35)} ${f1(-hw - 1)} ${f1(hc - 4)}Z`);
+  set(R.hband, {x: f1(-hw * .9), y: f1(hc - hw * .52), width: f1(hw * 1.8), height: 8, opacity: working ? 1 : 0});
+  const blush = {rx: f1(L(8, 5, m)), ry: f1(L(5, 3, m))};
+  set(R.blushL, {...blush, cx: f1(-hw * .62), cy: f1(hc + 11 + jig * .3)}); set(R.blushR, {...blush, cx: f1(hw * .62), cy: f1(hc + 11 + jig * .3)});
+  const blink = (performance.now() % 4300) < 130 ? .12 : 1, ey = hc + 1;
+  for (const [s, sg] of [["L", -1], ["R", 1]]) {
+    const ex = sg * 10.5;
+    set(R["ew" + s], {cx: ex, cy: f1(ey), rx: 5.2, ry: f1(5.2 * blink)});
+    set(R["pu" + s], {cx: ex + .5, cy: f1(ey + .6), opacity: blink > .5 ? 1 : 0});
+    set(R["gl" + s], {cx: ex + 1.6, cy: f1(ey - .8), opacity: blink > .5 ? 1 : 0});
+    R["br" + s].setAttribute("d", `M${sg * 16} ${f1(hc - 10)} Q${sg * 11} ${f1(hc - 14 + eff * 2)} ${sg * 5} ${f1(hc - 10 + eff * 4)}`);
+  }
+  R.nose.setAttribute("d", `M-1 ${f1(hc + 4)} Q-6 ${f1(hc + 12)} 0 ${f1(hc + 13)} Q3 ${f1(hc + 13)} 4.5 ${f1(hc + 11)}`);
+  const mo = P.mouth || 0, my = hc + 20;
+  if (eff > .5) {
+    set(R.mouth, {d: `M-10 ${f1(my - 3)} Q0 ${f1(my - 5)} 10 ${f1(my - 3)} L9 ${f1(my + 4)} Q0 ${f1(my + 6)} -9 ${f1(my + 4)}Z`, fill: "#fff"});
+    set(R.teeth, {d: `M-9 ${f1(my + .5)} H9`, opacity: 1});
+  } else if (mo > .1) {
+    set(R.mouth, {d: `M-7 ${f1(my)} a7 ${f1(2 + 6 * mo)} 0 1 0 14 0 a7 ${f1(2 + 6 * mo)} 0 1 0 -14 0`, fill: "#7a2a22"}); R.teeth.setAttribute("opacity", 0);
+  } else {
+    set(R.mouth, {d: `M-10 ${f1(my - 2)} Q0 ${f1(my + 8)} 10 ${f1(my - 2)} Q0 ${f1(my + 3)} -10 ${f1(my - 2)}Z`, fill: "#8e3328"}); R.teeth.setAttribute("opacity", 0);
+  }
+  R.head.setAttribute("transform", `translate(0 ${f1(jig * .15)})`);
+
+  // arms
+  const hands = {};
+  for (const s of ["L", "R"]) {
+    const sg = s === "L" ? -1 : 1;
+    let [ua, fa] = P[s === "L" ? "la" : "ra"] || STAND.la;
+    if (ua < 60) { const out = L(20, 5, m) * (1 - ua / 60); ua += out; fa += out; }   // a big belly pushes hanging arms out
+    const S0 = [sg * (sh - 9), -110], E = [S0[0] + sg * UA * Math.sin(ua * r), S0[1] + UA * Math.cos(ua * r)];
+    const Hd = [E[0] + sg * FA * Math.sin(fa * r), E[1] + FA * Math.cos(fa * r)];
+    hands[s] = Hd;
+    setLimb(R["ua" + s], S0, E, L(14, 17, m), L(10, 10.5, m), L(2, 8, m) * (1 + .5 * (P.flex || 0)), .45, smooth(.45, 1, m));
+    setLimb(R["fa" + s], E, Hd, L(10.5, 11.5, m), L(7, 7.5, m), L(1, 4.5, m), .3, smooth(.6, 1, m) * .7);
+    const ang = Math.atan2(E[1] - S0[1], E[0] - S0[0]) * 180 / Math.PI, dc = [S0[0] + (E[0] - S0[0]) * .1, S0[1] + (E[1] - S0[1]) * .1];
+    const delt = {cx: f1(dc[0]), cy: f1(dc[1]), rx: f1(L(12, 18, m)), ry: f1(L(10.5, 15, m)), transform: `rotate(${f1(ang)} ${f1(dc[0])} ${f1(dc[1])})`};
+    set(R["de" + s], {...delt, "stroke-opacity": f1(smooth(.35, .9, m))}); set(R["deo" + s], delt);
+    const fist = P["fist" + s] || 1;
+    set(R["hd" + s], {cx: f1(Hd[0]), cy: f1(Hd[1]), r: f1(8.5 * fist)});
+    set(R["tb" + s], {cx: f1(Hd[0] - sg * 6 * fist), cy: f1(Hd[1] - 3), rx: f1(3.5 * fist), ry: f1(5 * fist)});
+    set(R["db" + s], {opacity: P._ex?.prop === "db" ? 1 : 0, transform: `translate(${f1(Hd[0])} ${f1(Hd[1])})`});
+    set(R["bw" + s], {opacity: P._ex?.prop === "bowl" && s === "L" ? 1 : 0, transform: `translate(${f1(Hd[0] + 10)} ${f1(Hd[1] - 6)})`});
+  }
+  if (P._ex?.rope) {
+    const A = hands.L, B = hands.R, th = 2 * Math.PI * P._ph, cy = L(250, -330, (1 + Math.cos(th)) / 2) - 40;
+    $("rope").setAttribute("d", `M${f1(A[0])} ${f1(A[1] + hy)} Q0 ${f1(cy + hy)} ${f1(B[0])} ${f1(B[1] + hy)}`);
+  } else $("rope").setAttribute("d", "");
+
+  // sweat flies off while working out
+  if (working && !reduce) {
+    sweatAcc += dt * (1.2 + 3 * eff);
+    while (sweatAcc > 1) { sweatAcc--; const sg = Math.random() < .5 ? -1 : 1;
+      spawn(drops, {x: sg * hw * rnd(.5, 1), y: hy + hc + rnd(-8, 8), vx: sg * rnd(40, 120), vy: -rnd(60, 150), life: 1}); }
+  }
+  stepFx(dt);
+  return {headTop: hy + hc - hw - 22, cx: 0, cy: hy - 80};
+}
+let lastLvl = -1, pT = performance.now();
+function frame(now){
+  tickText(false);
+  const dt = clamp((now - pT) / 1000, .001, .05); pT = now;
+  const st = poseFor(now);
+  const ph = reduce ? .3 : st.ph;
+  const P = {...STAND, ...st.ex.f(ph), _ex: st.ex, _ph: ph};
+  mShown += (st.m - mShown) * (preview ? .25 : .06);
+  const working = S.mode === "fasting" || !!preview;
+  const g = draw(P, mShown, P.effort || 0, dt, working);
+  // level-up burst whenever he reaches the next body level
+  const lvl = Math.min(4, Math.floor(mShown * 4 + .02));
+  if (lastLvl >= 0 && lvl > lastLvl && !reduce) {
+    burst(g.cx, g.cy);
+    const el = $("lvl"); el.textContent = "Level up: " + LEVELS[lvl][1]; el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
+  }
+  lastLvl = lvl;
+  $("chip").textContent = st.chip;
+  $("tally").textContent = st.tally;
+  if (st.say) {
+    const w = st.say.length * 8.6 + 24, y = Math.max(-230, g.headTop - 30);
+    set($("bubbleG"), {opacity: 1});
+    set($("bubbleR"), {x: f1(-w / 2), y: f1(y), width: f1(w), height: 26});
+    $("bubbleT").setAttribute("d", `M-6 ${f1(y + 25)} L0 ${f1(y + 34)} L6 ${f1(y + 25)}Z`);
+    set($("bubble"), {x: 0, y: f1(y + 18)});
+    $("bubble").textContent = st.say;
+  } else $("bubbleG").setAttribute("opacity", 0);
+  $("levelLbl").textContent = levelName(mShown + 1e-3);
+  if (!reduce || preview) requestAnimationFrame(frame);
+}
+render();
+requestAnimationFrame(frame);
+if (reduce) setInterval(() => requestAnimationFrame(frame), 1000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
+connect();
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost"))
+  navigator.serviceWorker.register("/sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
