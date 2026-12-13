@@ -108,7 +108,75 @@ input[type=number],input[type=date],input[type=datetime-local]{min-height:44px;b
 .dlg{background:var(--card);border-radius:22px;padding:20px;width:min(420px,100%);display:grid;gap:14px}
 .dlg h3{margin:0;font-size:20px}
 .dlg .err{color:var(--bad);font-size:14px;min-height:1em}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- polish ---------- */
+body{background:
+  radial-gradient(900px 500px at 110% 40%,light-dark(rgba(255,140,90,.18),rgba(229,71,58,.14)),transparent 60%),
+  radial-gradient(700px 500px at -10% 80%,light-dark(rgba(120,110,255,.12),rgba(90,110,255,.1)),transparent 60%),var(--bg);background-attachment:fixed}
+.hero{position:relative;overflow:hidden;background:linear-gradient(160deg,#ff7a4f 0%,#e5473a 42%,#b1263f 100%);border-radius:0 0 32px 32px;box-shadow:0 18px 40px -18px rgba(177,38,63,.7)}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;filter:blur(40px);pointer-events:none;animation:drift 14s ease-in-out infinite alternate}
+.hero::before{width:360px;height:360px;left:-120px;top:-140px;background:rgba(255,214,120,.45)}
+.hero::after{width:300px;height:300px;right:-100px;bottom:-120px;background:rgba(120,40,160,.45);animation-duration:18s}
+@keyframes drift{to{transform:translate(60px,40px) scale(1.15)}}
+.hero>*{position:relative;z-index:1}
+.top h1{background:linear-gradient(90deg,#fff,#ffe1b8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stage{box-shadow:0 20px 40px -16px rgba(60,0,10,.55),inset 0 0 0 1px rgba(255,255,255,.12)}
+.chip{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.18)}
+.readout{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:26px;padding:18px 18px 20px;box-shadow:0 10px 30px -12px rgba(0,0,0,.35)}
+.mode{display:inline-flex;align-items:center;gap:8px;background:rgba(0,0,0,.18);padding:4px 12px;border-radius:999px;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.mode::before{content:"";width:8px;height:8px;border-radius:50%;background:#ffe27a;box-shadow:0 0 0 0 rgba(255,226,122,.8);animation:beat 1.6s infinite}
+@keyframes beat{70%{box-shadow:0 0 0 8px rgba(255,226,122,0)}100%{box-shadow:0 0 0 0 rgba(255,226,122,0)}}
+.clock{text-shadow:0 4px 24px rgba(80,0,20,.35)}
+.bar{height:16px;background:rgba(0,0,0,.25);box-shadow:inset 0 2px 4px rgba(0,0,0,.25)}
+.bar i{background:linear-gradient(90deg,#ffd36e,#fff3c9 60%,#fff);box-shadow:0 0 16px rgba(255,230,150,.9);overflow:hidden}
+.bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.85) 50%,transparent 70%);background-size:200% 100%;animation:shine 2.2s linear infinite}
+@keyframes shine{from{background-position:150% 0}to{background-position:-50% 0}}
+.level b{background:rgba(255,255,255,.2);padding:2px 10px;border-radius:999px}
+.acts button{transition:transform .15s ease,background .2s ease,box-shadow .2s ease;backdrop-filter:blur(6px)}
+.acts button:hover{background:rgba(255,255,255,.14)}
+button:active{transform:scale(.96)}
+.acts .go{background:linear-gradient(180deg,#fff,#ffeede);box-shadow:0 8px 20px -6px rgba(60,0,10,.5)}
+.acts .go:hover{background:#fff;transform:translateY(-1px)}
+/* stat tiles */
+.stat{position:relative;overflow:hidden;border:0;padding:16px 16px 14px;box-shadow:0 10px 26px -16px rgba(0,0,0,.5);color:#fff}
+.stat span{color:rgba(255,255,255,.88);font-weight:600}
+.stat::after{content:attr(data-i);position:absolute;right:10px;top:8px;font-size:28px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}
+.stat::before{content:"";position:absolute;width:120px;height:120px;right:-40px;bottom:-60px;border-radius:50%;background:rgba(255,255,255,.14)}
+.stat:nth-child(1){background:linear-gradient(140deg,#ff9a3d,#f0522e)}
+.stat:nth-child(2){background:linear-gradient(140deg,#2fc28a,#13866a)}
+.stat:nth-child(3){background:linear-gradient(140deg,#f2a41c,#c2650a)}
+.stat:nth-child(4){background:linear-gradient(140deg,#6d7bff,#4237c9)}
+.stat b.pop{animation:pop .5s ease}
+@keyframes pop{40%{transform:scale(1.18)}}
+/* panels */
+.panel{border:1px solid var(--line);box-shadow:0 18px 40px -26px rgba(0,0,0,.45);position:relative;overflow:hidden}
+.panel::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,#ff7a4f,#e5473a,#8b3bd1)}
+h2{display:flex;align-items:center;gap:10px}
+h2[data-i]::before{content:attr(data-i);display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:12px;font-size:20px;background:color-mix(in srgb,var(--hero) 14%,transparent)}
+/* stage timeline */
+.stages{gap:0;position:relative;padding-left:22px}
+.stages::before{content:"";position:absolute;left:7px;top:14px;bottom:14px;width:3px;border-radius:3px;background:linear-gradient(var(--hero),#8b3bd1)}
+.stg{position:relative;border:0;border-radius:14px;margin-bottom:6px;transition:background .3s}
+.stg::before{content:"";position:absolute;left:-21px;top:16px;width:13px;height:13px;border-radius:50%;background:var(--card);border:3px solid var(--line)}
+.stg.done::before{border-color:var(--ok);background:var(--ok)}
+.stg.now{background:linear-gradient(90deg,color-mix(in srgb,var(--hero) 18%,transparent),transparent);border:0}
+.stg.now::before{border-color:var(--hero);background:var(--hero);animation:beat2 1.6s infinite}
+@keyframes beat2{0%{box-shadow:0 0 0 0 rgba(229,71,58,.6)}70%{box-shadow:0 0 0 9px rgba(229,71,58,0)}100%{box-shadow:0 0 0 0 rgba(229,71,58,0)}}
+.stages .empty{margin:0 0 8px -22px;padding-bottom:6px;position:relative;z-index:1;background:var(--card)}
+/* history bars */
+.hist .b{background:color-mix(in srgb,var(--mute) 25%,transparent);transform-origin:bottom;animation:grow .7s cubic-bezier(.2,.9,.3,1.2) both}
+.hist .b.ok{background:linear-gradient(180deg,#ffb054,#e5473a);box-shadow:0 6px 14px -6px rgba(229,71,58,.7)}
+@keyframes grow{from{transform:scaleY(0)}}
+.seg{background:var(--bg)}
+.seg button{transition:background .2s,color .2s}
+.seg button.on{background:linear-gradient(140deg,#ff7a4f,#e5473a);color:#fff}
+#wAdd{background:linear-gradient(140deg,#ff7a4f,#e5473a)!important;border:0!important;color:#fff!important;box-shadow:0 8px 18px -8px rgba(229,71,58,.8)}
+input[type=number],input[type=date],input[type=datetime-local]{transition:border-color .2s,box-shadow .2s}
+input:focus{border-color:var(--hero)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--hero) 20%,transparent);outline:none}
+/* reveal on scroll */
+.rv{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -191,21 +259,21 @@ input[type=number],input[type=date],input[type=datetime-local]{min-height:44px;b
 
 <section class="band"><div class="wrap">
   <div class="stats">
-    <div class="stat"><b id="stStreak">0</b><span>day streak</span></div>
-    <div class="stat"><b id="stDone">0</b><span>fasts completed</span></div>
-    <div class="stat"><b id="stLong">0 h</b><span>longest fast</span></div>
-    <div class="stat"><b id="stAvg">0 h</b><span>average, last 7</span></div>
+    <div class="stat" data-i="🔥"><b id="stStreak">0</b><span>day streak</span></div>
+    <div class="stat" data-i="✅"><b id="stDone">0</b><span>fasts completed</span></div>
+    <div class="stat" data-i="🏆"><b id="stLong">0 h</b><span>longest fast</span></div>
+    <div class="stat" data-i="⏱️"><b id="stAvg">0 h</b><span>average, last 7</span></div>
   </div>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap two">
   <div class="panel">
-    <h2>Where you are in the fast</h2>
+    <h2 data-i="🧬">Where you are in the fast</h2>
     <div class="stages" id="stages"></div>
     <p class="note" style="margin-top:12px">A rough guide; every body is different.</p>
   </div>
   <div class="panel">
-    <h2>Your recent fasts</h2>
+    <h2 data-i="📊">Your recent fasts</h2>
     <div class="hist" id="hist"></div>
     <ul class="list" id="fastList"></ul>
   </div>
@@ -213,7 +281,7 @@ input[type=number],input[type=date],input[type=datetime-local]{min-height:44px;b
 
 <section class="band" style="padding-top:0"><div class="wrap two">
   <div class="panel">
-    <h2>Weight</h2>
+    <h2 data-i="⚖️">Weight</h2>
     <div class="row">
       <label>Weight (kg)<input id="wKg" type="number" inputmode="decimal" step="0.1" min="20" max="400" placeholder="e.g. 92.4"></label>
       <label>Date<input id="wDate" type="date"></label>
@@ -224,7 +292,7 @@ input[type=number],input[type=date],input[type=datetime-local]{min-height:44px;b
     <ul class="list" id="wList"></ul>
   </div>
   <div class="panel">
-    <h2>Your plan</h2>
+    <h2 data-i="🗓️">Your plan</h2>
     <p style="margin:0 0 10px">Fasting hours each day (the rest is your eating window):</p>
     <div class="seg" id="goalSeg"></div>
     <p class="note" id="planNote"></p>
@@ -894,6 +962,17 @@ requestAnimationFrame(frame);
 if (reduce) setInterval(() => requestAnimationFrame(frame), 1000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
 connect();
+// cards slide in as you scroll; stat numbers pop when they change
+{
+  const els = document.querySelectorAll(".stat, .panel");
+  els.forEach((el, i) => { el.classList.add("rv"); el.style.transitionDelay = (i % 4) * 70 + "ms"; });
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), {threshold: .12});
+  els.forEach(el => io.observe(el));
+  document.querySelectorAll(".stat b").forEach(b => {
+    let last = b.textContent;
+    new MutationObserver(() => { if (b.textContent !== last) { last = b.textContent; b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); } }).observe(b, {childList: true, characterData: true, subtree: true});
+  });
+}
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost"))
   navigator.serviceWorker.register("/sw.js").catch(() => {});
 }
