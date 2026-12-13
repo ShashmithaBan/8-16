@@ -38,7 +38,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .heroin{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(12px,3vw,40px);align-items:center;padding-bottom:22px}
 @media(max-width:760px){.heroin{grid-template-columns:minmax(0,1fr)}}
 .stage{position:relative;border-radius:22px;overflow:hidden;background:var(--hero2)}
-.stage svg{display:block;width:100%;height:auto;max-height:58vh}
+.stage svg{display:block;width:100%;height:auto;max-height:58vh;position:relative;z-index:1}
+.stage{background:#12060b}
+#gl{position:absolute;display:block}
 .chip{position:absolute;left:12px;top:12px;background:rgba(20,10,8,.55);color:#fff;font-size:14px;font-weight:650;padding:6px 12px;border-radius:999px}
 .tally{font-size:14px;color:#fff;opacity:.92;padding:8px 14px 12px;min-height:1.5em;background:rgba(0,0,0,.12)}
 .lvl{position:absolute;left:50%;bottom:6%;transform:translate(-50%,0) scale(.6);opacity:0;background:#fff;color:#c93a2e;font-weight:900;font-size:18px;padding:8px 18px;border-radius:999px;white-space:nowrap;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.2)}
@@ -185,6 +187,7 @@ input:focus{border-color:var(--hero)!important;box-shadow:0 0 0 4px color-mix(in
     <div class="top"><h1>16:8 fasting coach</h1><div class="sync" id="sync">Loading…</div></div>
     <div class="heroin">
       <div class="stage">
+        <canvas id="gl" aria-hidden="true"></canvas>
         <svg id="scene" viewBox="-200 -235 400 365" role="img" aria-label="Animated man working out while fasting">
           <defs>
             <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef5d4f"/><stop offset="1" stop-color="#d63f32"/></linearGradient>
@@ -200,38 +203,9 @@ input:focus{border-color:var(--hero)!important;box-shadow:0 0 0 4px color-mix(in
             <linearGradient id="skin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f6c49d"/><stop offset="1" stop-color="#dd9a70"/></linearGradient>
             <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd2a1"/><stop offset="1" stop-color="#ff9e7a"/></linearGradient>
           </defs>
-          <rect x="-200" y="-235" width="400" height="365" fill="url(#wall)"/>
-          <!-- far: window with sunset -->
-          <g opacity=".9">
-            <rect x="-178" y="-205" width="92" height="120" rx="8" fill="url(#sky)"/>
-            <circle cx="-132" cy="-112" r="22" fill="#fff3d6"/>
-            <path d="M-178 -110 q20 -16 40 -4 t52 -6 v35 h-92z" fill="#f08a6c"/>
-            <path d="M-178 -205h92v120h-92z M-132 -205v120 M-178 -145h92" fill="none" stroke="#b9342a" stroke-width="5"/>
-          </g>
-          <!-- wall clock -->
-          <g transform="translate(140 -172)">
-            <circle r="30" fill="#fff4ec"/><circle r="30" fill="none" stroke="#a8302a" stroke-width="5"/>
-            <line id="hh" x1="0" y1="0" x2="0" y2="-15" stroke="#3a1f18" stroke-width="4" stroke-linecap="round"/>
-            <line id="mh" x1="0" y1="0" x2="0" y2="-22" stroke="#3a1f18" stroke-width="3" stroke-linecap="round"/>
-            <circle r="3" fill="#3a1f18"/>
-          </g>
-          <!-- dumbbell rack -->
-          <g transform="translate(132 40)">
-            <rect x="-42" y="-6" width="84" height="8" rx="3" fill="#7b231c"/>
-            <rect x="-38" y="2" width="6" height="58" fill="#7b231c"/><rect x="32" y="2" width="6" height="58" fill="#7b231c"/>
-            <g fill="#3b2420"><rect x="-36" y="-22" width="10" height="16" rx="3"/><rect x="-14" y="-22" width="10" height="16" rx="3"/><rect x="8" y="-24" width="12" height="18" rx="3"/><rect x="26" y="-26" width="12" height="20" rx="3"/></g>
-          </g>
-          <rect x="-200" y="100" width="400" height="30" fill="url(#floor)"/>
-          <rect x="-200" y="100" width="400" height="3" fill="#c8483c"/>
-          <!-- window light and gym mat -->
-          <path d="M-178 -85 L-86 -85 L60 100 L-170 100Z" fill="#fff" opacity=".07"/>
-          <path d="M-126 97 H126 L142 114 H-142Z" fill="#a1322a"/>
-          <path d="M-126 97 H126" stroke="#c4493d" stroke-width="2"/>
           <g id="char">
-            <ellipse id="shadow" cx="0" cy="102" rx="70" ry="8" fill="#4d130f" opacity=".45"/>
             <g id="fxBack"></g>
-            <path id="rope" fill="none" stroke="#1e1b2e" stroke-width="3" stroke-linecap="round"/>
-            <g id="rig"></g>
+            <path id="rope" fill="none" stroke="#ffd7c9" stroke-opacity=".85" stroke-width="2.5" stroke-linecap="round"/>
             <g id="fx"></g>
             <g id="bubbleG" opacity="0"><rect id="bubbleR" rx="13" fill="#fff"/><path id="bubbleT" fill="#fff"/><text id="bubble" text-anchor="middle" fill="#c93a2e" font-weight="800" font-size="15"></text></g>
           </g>
@@ -532,8 +506,6 @@ function tickText(force){
   const now = Date.now(), sec = Math.floor(now / 1000);
   if (!force && sec === lastSec) return; lastSec = sec;
   const d = new Date(now);
-  $("hh").setAttribute("transform", `rotate(${(d.getHours() % 12) * 30 + d.getMinutes() / 2})`);
-  $("mh").setAttribute("transform", `rotate(${d.getMinutes() * 6})`);
   const go = $("mainBtn");
   go.classList.remove("pulse");
   if (S.mode === "fasting") {
@@ -622,131 +594,352 @@ function poseFor(now){
   return {ex: IDLE, ph: (t / IDLE.d) % 1, m: 0, chip: "Ready when you are", tally: "Start a fast and watch me work out for 16 hours.", say: ""};
 }
 
+/* ============ 3D hero: ray-marched, soft-body character in a lit studio ============ */
 const SVGNS = "http://www.w3.org/2000/svg";
 function mk(tag, attrs, parent){ const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; }
 const set = (el, a) => { for (const k in a) el.setAttribute(k, a[k]); };
 const f1 = v => Math.round(v * 10) / 10;
-const pt = p => f1(p[0]) + " " + f1(p[1]);
-const OUT = "#a5603b", SHADE = "#c98257", SKIN = "#f3bd95", HI = "#ffe0c4";
 
-// A tapered, rounded limb from A (half-width wA) to B (half-width wB) with a muscle bulge near t.
-function cap(A, B, wA, wB, bul, t){
-  const dx = B[0] - A[0], dy = B[1] - A[1], len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
-  const M = [A[0] + dx * t, A[1] + dy * t], wM = L(wA, wB, t) + bul;
-  const p = (P, w, s) => [P[0] + nx * w * s, P[1] + ny * w * s];
-  const a1 = p(A, wA, 1), m1 = p(M, wM, 1), b1 = p(B, wB, 1), b2 = p(B, wB, -1), m2 = p(M, wM, -1), a2 = p(A, wA, -1);
-  const c = (mm, a, b) => [2 * mm[0] - (a[0] + b[0]) / 2, 2 * mm[1] - (a[1] + b[1]) / 2];
-  return `M${pt(a1)} Q${pt(c(m1, a1, b1))} ${pt(b1)} A${f1(wB)} ${f1(wB)} 0 0 0 ${pt(b2)} Q${pt(c(m2, a2, b2))} ${pt(a2)} A${f1(wA)} ${f1(wA)} 0 0 0 ${pt(a1)}Z`;
-}
-// outline goes in a layer behind all of a limb's fills, so joints blend instead of showing seams
-function limb(g, gOut){
-  return {o: mk("path", {fill: OUT, stroke: OUT, "stroke-width": 4.8, "stroke-linejoin": "round"}, gOut),
-          b: mk("path", {fill: "url(#skinL)"}, g),
-          r: mk("path", {fill: "url(#musc)", opacity: 0}, g),
-          s: mk("path", {fill: SHADE, opacity: .42}, g),
-          d: mk("path", {fill: "none", stroke: OUT, "stroke-width": 2, "stroke-linecap": "round"}, g)};
-}
-function setLimb(o, A, B, wA, wB, bul, t, def){
-  const dd = cap(A, B, wA, wB, bul, t);
-  o.b.setAttribute("d", dd); o.o.setAttribute("d", dd); o.r.setAttribute("d", dd);
-  const dx = B[0] - A[0], dy = B[1] - A[1], len = Math.hypot(dx, dy) || 1;
-  let nx = -dy / len, ny = dx / len;
-  if (nx < -.05 || (Math.abs(nx) <= .05 && ny < 0)) { nx = -nx; ny = -ny; }   // light comes from the top-left window
-  const sh = (P, w) => [P[0] + nx * w * .48, P[1] + ny * w * .48];
-  o.s.setAttribute("d", cap(sh(A, wA), sh(B, wB), wA * .46, wB * .46, bul * .5, t));
-  if (def > .02) {
-    const q = s => { const w = L(wA, wB, s) + bul * Math.max(0, 1 - Math.abs(s - t) * 3); return [A[0] + dx * s - nx * w * .32, A[1] + dy * s - ny * w * .32]; };
-    o.d.setAttribute("d", `M${pt(q(t - .2))} Q${pt(q(t))} ${pt(q(t + .2))}`); o.d.setAttribute("opacity", def);
-  } else o.d.setAttribute("opacity", 0);
-}
+const FS = `precision highp float;
+uniform vec2 uRes; uniform float uScale;
+uniform vec3 uCam, uRight, uUp, uFwd; uniform float uTanH;
+uniform vec4 uE[44]; uniform vec4 uR[44];
+uniform vec4 uCa[11]; uniform vec4 uCb[11];
+uniform vec4 uShoe[2];
+uniform vec4 uB[8];
+uniform vec3 uBox0, uBox1, uHead;
+uniform float uTime, uBurn, uSheen, uProg, uFlash, uDb;
+uniform vec4 uMouth, uMouth2, uFace;
+const float GROUND = -99.0;
+const float WALLZ = -260.0;
 
-/* build the character once */
-const rig = $("rig"), R = {};
-for (const s of ["L", "R"]) {
-  const gO = mk("g", {}, rig), gF = mk("g", {}, rig);
-  R["th" + s] = limb(gF, gO); R["ca" + s] = limb(gF, gO);
-  R["shoe" + s] = mk("path", {fill: "#fff", stroke: "#2a2a35", "stroke-width": 2.5, "stroke-linejoin": "round"}, rig);
-  R["sole" + s] = mk("path", {stroke: "#e5473a", "stroke-width": 3.5, "stroke-linecap": "round"}, rig);
-  R["lace" + s] = mk("path", {stroke: "#2a2a35", "stroke-width": 1.6, "stroke-linecap": "round"}, rig);
+float sdE(vec3 p, vec3 r){ float k0 = length(p / r); float k1 = length(p / (r * r)); return k0 * (k0 - 1.0) / max(k1, 1e-4); }
+float smin(float a, float b, float k){ float h = max(k - abs(a - b), 0.0) / k; return min(a, b) - h * h * k * 0.25; }
+float sdRC(vec3 p, vec3 a, vec3 b, float r1, float r2){
+  vec3 ba = b - a; float l2 = dot(ba, ba); float rr = r1 - r2; float a2 = l2 - rr * rr; float il2 = 1.0 / l2;
+  vec3 pa = p - a; float y = dot(pa, ba); float z = y - l2;
+  vec3 xv = pa * l2 - ba * y; float x2 = dot(xv, xv); float y2 = y * y * l2; float z2 = z * z * l2;
+  float k = sign(rr) * rr * rr * x2;
+  if (sign(z) * a2 * z2 > k) return sqrt(x2 + z2) * il2 - r2;
+  if (sign(y) * a2 * y2 < k) return sqrt(x2 + y2) * il2 - r1;
+  return (sqrt(x2 * a2 * il2) + y * rr) * il2 - r1;
 }
-const up = mk("g", {}, rig);
-R.neck = mk("path", {fill: SKIN, stroke: OUT, "stroke-width": 2.4}, up);
-R.torso = mk("path", {fill: "url(#skin)", stroke: OUT, "stroke-width": 2.5, "stroke-linejoin": "round"}, up);
-R.tsh = mk("path", {fill: "url(#tshade)"}, up);
-R.tvs = mk("path", {fill: "url(#tvshade)"}, up);
-R.serr = mk("path", {fill: "none", stroke: OUT, "stroke-width": 2, "stroke-linecap": "round"}, up);
-R.shorts = mk("path", {fill: "#2340c4", stroke: "#172c8c", "stroke-width": 2.5, "stroke-linejoin": "round"}, up);
-R.stripe = mk("path", {fill: "none", stroke: "#fff", "stroke-width": 3, "stroke-linecap": "round", opacity: .85}, up);
-R.band = mk("path", {fill: "#1b2f99", stroke: "#172c8c", "stroke-width": 2}, up);
-R.bellyG = mk("g", {}, up);
-R.belly = mk("ellipse", {cx: 0, cy: 0, fill: SKIN, stroke: OUT, "stroke-width": 2.5}, R.bellyG);
-R.bellyS = mk("ellipse", {fill: SHADE, opacity: .33}, R.bellyG);
-R.bellyH = mk("ellipse", {fill: HI, opacity: .55}, R.bellyG);
-R.navel = mk("path", {fill: "none", stroke: OUT, "stroke-width": 2.4, "stroke-linecap": "round"}, up);
-R.pecG = mk("g", {}, up);
-R.pecL = mk("path", {fill: SHADE, stroke: OUT, "stroke-width": 2, "stroke-linejoin": "round"}, R.pecG);
-R.pecR = mk("path", {fill: SHADE, stroke: OUT, "stroke-width": 2, "stroke-linejoin": "round"}, R.pecG);
-R.absG = mk("g", {stroke: OUT, "stroke-width": 1.8, filter: "url(#soft)"}, up);
-R.abs = [-74, -60, -46].flatMap(y => [-1, 1].map(s => mk("rect", {x: s < 0 ? -16 : 3, y, width: 13, height: 12, rx: 4.5, fill: SHADE, "fill-opacity": .32}, R.absG)));
-R.obl = mk("path", {fill: "none", "stroke-linecap": "round"}, R.absG);
-R.torsoM = mk("path", {fill: "url(#musc)", "clip-path": "url(#rhalf)", opacity: 0}, up);
-R.musLines = mk("path", {fill: "none", stroke: "#6e0d12", "stroke-width": 1.8, "stroke-linecap": "round", opacity: 0}, up);
-R.fatG = mk("g", {}, up);
-R.fatB = mk("ellipse", {fill: "url(#fat)", stroke: "#c98a00", "stroke-width": 2}, R.fatG);
-R.fatHL = mk("ellipse", {fill: "url(#fat)", stroke: "#c98a00", "stroke-width": 2}, R.fatG);
-R.fatHR = mk("ellipse", {fill: "url(#fat)", stroke: "#c98a00", "stroke-width": 2}, R.fatG);
-R.fatCL = mk("ellipse", {fill: "url(#fat)", stroke: "#c98a00", "stroke-width": 1.6}, R.fatG);
-R.fatCR = mk("ellipse", {fill: "url(#fat)", stroke: "#c98a00", "stroke-width": 1.6}, R.fatG);
-R.head = mk("g", {}, up);
-R.earL = mk("ellipse", {fill: SKIN, stroke: OUT, "stroke-width": 2.2}, R.head);
-R.earR = mk("ellipse", {fill: SKIN, stroke: OUT, "stroke-width": 2.2}, R.head);
-R.face = mk("path", {fill: "url(#skin)", stroke: OUT, "stroke-width": 2.5, "stroke-linejoin": "round"}, R.head);
-R.jowl = mk("path", {fill: SHADE}, R.head);
-R.chin2 = mk("path", {fill: "none", stroke: OUT, "stroke-width": 2, "stroke-linecap": "round"}, R.head);
-R.blushL = mk("ellipse", {fill: "#f29a86", opacity: .55}, R.head);
-R.blushR = mk("ellipse", {fill: "#f29a86", opacity: .55}, R.head);
-R.hair = mk("path", {fill: "url(#hairG)", stroke: "#2a170c", "stroke-width": 1.8, "stroke-linejoin": "round"}, R.head);
-R.quiff = mk("path", {fill: "url(#hairG)", stroke: "#2a170c", "stroke-width": 1.8, "stroke-linejoin": "round"}, R.head);
-R.hairHi = mk("path", {fill: "none", stroke: "#b07a4e", "stroke-width": 2.4, "stroke-linecap": "round", opacity: .8}, R.head);
-R.stub = mk("path", {fill: "#6b4a3a", opacity: 0}, R.head);
-R.hband = mk("rect", {fill: "#fff", stroke: "#e5473a", "stroke-width": 1.5, rx: 3}, R.head);
-for (const s of ["L", "R"]) {
-  R["ew" + s] = mk("ellipse", {fill: "#fff", stroke: OUT, "stroke-width": 1.4}, R.head);
-  R["pu" + s] = mk("circle", {r: 2.8, fill: "#2a1a14"}, R.head);
-  R["gl" + s] = mk("circle", {r: 1, fill: "#fff"}, R.head);
-  R["br" + s] = mk("path", {fill: "none", stroke: "#2e1c14", "stroke-width": 3.6, "stroke-linecap": "round"}, R.head);
-}
-R.nose = mk("path", {fill: "none", stroke: SHADE, "stroke-width": 2.4, "stroke-linecap": "round"}, R.head);
-R.mouth = mk("path", {stroke: OUT, "stroke-width": 2, "stroke-linejoin": "round"}, R.head);
-R.teeth = mk("path", {stroke: OUT, "stroke-width": 1.4}, R.head);
-for (const s of ["L", "R"]) {
-  const gO = mk("g", {}, up);
-  R["deo" + s] = mk("ellipse", {fill: OUT, stroke: OUT, "stroke-width": 4.8}, gO);
-  const gF = mk("g", {}, up);
-  R["ua" + s] = limb(gF, gO); R["fa" + s] = limb(gF, gO);
-  R["de" + s] = mk("ellipse", {fill: "url(#skinL)", stroke: OUT, "stroke-width": 2}, gF);
-  R["tb" + s] = mk("ellipse", {fill: SKIN, stroke: OUT, "stroke-width": 2}, up);
-  R["hd" + s] = mk("circle", {fill: SKIN, stroke: OUT, "stroke-width": 2.4}, up);
-  const db = R["db" + s] = mk("g", {}, up);
-  mk("rect", {x: -17, y: -2.5, width: 34, height: 5, rx: 2, fill: "#2b2b33"}, db);
-  mk("rect", {x: -22, y: -11, width: 9, height: 22, rx: 2.5, fill: "#3d3d48", stroke: "#22222a", "stroke-width": 1.5}, db);
-  mk("rect", {x: 13, y: -11, width: 9, height: 22, rx: 2.5, fill: "#3d3d48", stroke: "#22222a", "stroke-width": 1.5}, db);
-  mk("rect", {x: -20, y: -9, width: 3, height: 7, rx: 1, fill: "#6b6b7a"}, db);
-  const bw = R["bw" + s] = mk("g", {}, up);
-  mk("path", {d: "M-22 -2 h44 a22 17 0 0 1 -44 0z", fill: "#fff", stroke: "#2a2a35", "stroke-width": 2.5}, bw);
-  mk("path", {d: "M-16 -3 q6 -9 13 -2 q6 -10 15 0", fill: "#5aa94a", stroke: "#2f6e2a", "stroke-width": 1.5}, bw);
-  mk("circle", {cx: 4, cy: -6, r: 4, fill: "#e5473a"}, bw);
-}
+float sdRBox(vec3 p, vec3 b, float r){ vec3 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - r; }
+float sdCylZ(vec3 p, float r, float h){ vec2 d = abs(vec2(length(p.xy), p.z)) - vec2(r, h); return min(max(d.x, d.y), 0.0) + length(max(d, 0.0)); }
+float gB(vec3 p, vec4 b){ return length(p - b.xyz) - b.w; }
+float E(vec3 p, vec4 c, vec4 r){ return sdE(p - c.xyz, r.xyz); }
 
-/* effects: sweat, landing dust, level-up sparkles */
+#define ARM(G, A, C) b = gB(p, uB[G]); if (b < 24.0) { float a = E(p, uE[A], uR[A]); \
+  a = smin(a, E(p, uE[A + 1], uR[A + 1]), uR[A + 1].w); a = smin(a, E(p, uE[A + 2], uR[A + 2]), uR[A + 2].w); \
+  a = smin(a, E(p, uE[A + 3], uR[A + 3]), uR[A + 3].w); a = smin(a, E(p, uE[A + 4], uR[A + 4]), uR[A + 4].w); \
+  a = smin(a, sdRC(p, uCa[C].xyz, uCb[C].xyz, uCa[C].w, uCb[C].w), 6.0); \
+  a = smin(a, sdRC(p, uCa[C + 1].xyz, uCb[C + 1].xyz, uCa[C + 1].w, uCb[C + 1].w), 5.0); \
+  skin = smin(skin, a, 7.0); } else skin = min(skin, b);
+#define LEG(G, Q, C, SH) b = gB(p, uB[G]); if (b < 24.0) { \
+  float l = sdRC(p, uCa[C].xyz, uCb[C].xyz, uCa[C].w, uCb[C].w); \
+  l = smin(l, sdRC(p, uCa[C + 1].xyz, uCb[C + 1].xyz, uCa[C + 1].w, uCb[C + 1].w), 6.0); \
+  l = smin(l, E(p, uE[Q], uR[Q]), uR[Q].w); l = smin(l, E(p, uE[Q + 1], uR[Q + 1]), uR[Q + 1].w); \
+  skin = smin(skin, l, 8.0); shoe = min(shoe, sdRBox(p - uShoe[SH].xyz, vec3(8.5, 6.5, 15.0), 5.5)); } else { skin = min(skin, b); shoe = min(shoe, b); }
+// returns distance, material: 0 skin 1 hair 2 shorts 3 shoe 4 eye 5 metal
+vec2 map(vec3 p){
+  float skin = 1e5, hair = 1e5, shorts = 1e5, shoe = 1e5, eye = 1e5, metal = 1e5, b;
+  b = gB(p, uB[0]);
+  if (b < 24.0) {
+    float t = 1e5;
+    for (int i = 0; i < 17; i++) t = smin(t, E(p, uE[i], uR[i]), uR[i].w);
+    t = smin(t, sdRC(p, uCa[0].xyz, uCb[0].xyz, uCa[0].w, uCb[0].w), 7.0);
+    skin = t;
+  } else skin = b;
+  b = gB(p, uB[1]);
+  if (b < 24.0) {
+    float h = 1e5;
+    for (int i = 17; i < 25; i++) h = smin(h, E(p, uE[i], uR[i]), uR[i].w);
+    skin = smin(skin, h, 5.0);
+    eye = min(E(p, uE[25], uR[25]), E(p, uE[26], uR[26]));
+    vec3 q = p - uHead;
+    float cut = (4.0 + 13.0 * (q.z / 21.0) - 1.5 * cos(q.x * 0.35)) - q.y;
+    float tuft = 0.9 * sin(q.x * 0.75 + q.z * 0.3) * sin(q.z * 0.6 - q.y * 0.25) + 0.5 * sin(q.x * 1.9 + q.y * 1.3);
+    hair = smin(max(E(p, uE[27], uR[27]) + tuft * smoothstep(-8.0, 8.0, q.y), cut), E(p, uE[28], uR[28]) + tuft * 0.8, 4.0);
+  } else { skin = min(skin, b); hair = b; eye = b; }
+  ARM(2, 29, 1)
+  ARM(3, 34, 3)
+  LEG(4, 39, 5, 0)
+  LEG(5, 41, 7, 1)
+  b = gB(p, uB[6]);
+  if (b < 24.0) {
+    float s = E(p, uE[43], uR[43]);
+    s = smin(s, sdRC(p, uCa[9].xyz, uCb[9].xyz, uCa[9].w, uCb[9].w), 5.0);
+    s = smin(s, sdRC(p, uCa[10].xyz, uCb[10].xyz, uCa[10].w, uCb[10].w), 5.0);
+    shorts = s;
+  } else shorts = b;
+  if (uDb > 0.5) {
+    for (int s = 0; s < 2; s++) {
+      vec3 h = (s == 0 ? uE[33] : uE[38]).xyz;
+      vec3 q = p - h;
+      float d = sdCylZ(q, 2.6, 17.0);
+      d = min(d, sdCylZ(q - vec3(0.0, 0.0, 12.5), 9.5, 3.6) - 0.8);
+      d = min(d, sdCylZ(q + vec3(0.0, 0.0, 12.5), 9.5, 3.6) - 0.8);
+      metal = min(metal, d);
+    }
+  }
+  vec2 r = vec2(skin, 0.0);
+  if (hair < r.x) r = vec2(hair, 1.0);
+  if (shorts < r.x) r = vec2(shorts, 2.0);
+  if (shoe < r.x) r = vec2(shoe, 3.0);
+  if (eye < r.x) r = vec2(eye, 4.0);
+  if (metal < r.x) r = vec2(metal, 5.0);
+  return r;
+}
+vec2 box(vec3 ro, vec3 rd){
+  vec3 inv = 1.0 / rd; vec3 t0 = (uBox0 - ro) * inv, t1 = (uBox1 - ro) * inv;
+  vec3 mn = min(t0, t1), mx = max(t0, t1);
+  return vec2(max(max(mn.x, mn.y), mn.z), min(min(mx.x, mx.y), mx.z));
+}
+vec3 nrm(vec3 p){ const vec2 k = vec2(1.0, -1.0); float e = 0.3;
+  return normalize(k.xyy * map(p + k.xyy * e).x + k.yyx * map(p + k.yyx * e).x + k.yxy * map(p + k.yxy * e).x + k.xxx * map(p + k.xxx * e).x); }
+float shadow(vec3 ro, vec3 rd){
+  vec2 bt = box(ro, rd); if (bt.y < max(bt.x, 0.0)) return 1.0;
+  float res = 1.0, t = max(bt.x, 3.0);
+  for (int i = 0; i < 30; i++) {
+    float h = map(ro + rd * t).x;
+    res = min(res, 5.0 * h / t);
+    t += clamp(h, 2.0, 20.0); if (res < 0.01 || t > bt.y) break; }
+  res = clamp(res, 0.0, 1.0);
+  return res * res * (3.0 - 2.0 * res);
+}
+float ao(vec3 p, vec3 n){ float o = 0.0, s = 1.0;
+  for (int i = 1; i <= 4; i++) { float h = 3.0 * float(i) * float(i) * 0.6 + 1.0; o += (h - map(p + n * h).x) * s; s *= 0.6; }
+  return clamp(1.0 - o * 0.028, 0.0, 1.0); }
+
+const vec3 KEY = vec3(-0.55, 0.72, 0.42);
+vec3 ring(vec2 w, float bloom){
+  vec2 q = w - vec2(0.0, 52.0); float r = length(q);
+  float a = atan(q.x, q.y); float fr = (a < 0.0 ? a + 6.2831853 : a) / 6.2831853;
+  float d = abs(r - 178.0);
+  float on = step(fr, uProg);
+  vec3 cOn = mix(vec3(1.0, 0.25, 0.18), vec3(1.0, 0.75, 0.2), fr) * (1.0 + uFlash * 2.5);
+  vec3 cOff = vec3(0.32, 0.1, 0.25) * 0.5;
+  float core = exp(-d * d / 14.0), glow = exp(-d / (16.0 + bloom * 30.0));
+  vec3 col = mix(cOff, cOn, on) * (core * 2.2 + glow * (0.35 + bloom));
+  float tk = abs(fract(fr * 16.0 + 0.5) - 0.5) * 16.0 * 6.2831853 * 198.0 / 16.0;
+  col += vec3(1.0, 0.7, 0.55) * 0.5 * exp(-tk * tk / 3.0) * exp(-pow(r - 198.0, 2.0) / 3.0);
+  return col;
+}
+vec3 background(vec3 ro, vec3 rd){
+  vec3 col;
+  float tf = rd.y < 0.0 ? (GROUND - ro.y) / rd.y : 1e9;
+  float tw = rd.z < 0.0 ? (WALLZ - ro.z) / rd.z : 1e9;
+  if (tw < tf) {
+    vec3 p = ro + rd * tw;
+    float h = clamp((p.y + 100.0) / 420.0, 0.0, 1.0);
+    col = mix(vec3(0.16, 0.03, 0.05), vec3(0.05, 0.02, 0.07), h);
+    col += vec3(0.55, 0.12, 0.1) * 0.35 * exp(-dot(p.xy - vec2(0.0, 40.0), p.xy - vec2(0.0, 40.0)) / 46000.0);
+    col += ring(p.xy, 0.0);
+    col += vec3(0.6, 0.2, 0.15) * 0.05 * exp(-abs(p.y - GROUND) / 18.0);
+  } else {
+    vec3 p = ro + rd * tf;
+    vec2 g = abs(fract(p.xz / 55.0 + 0.5) - 0.5) * 55.0;
+    float grid = exp(-min(g.x, g.y) * 0.9) * 0.12 * exp(-length(p.xz) / 420.0);
+    col = vec3(0.05, 0.018, 0.028) + vec3(1.0, 0.4, 0.35) * grid;
+    col += vec3(0.75, 0.3, 0.2) * 0.42 * exp(-dot(p.xz, p.xz) / 26000.0);
+    vec3 rr = vec3(rd.x, -rd.y, rd.z); float t2 = (WALLZ - p.z) / min(rr.z, -1e-3);
+    vec3 w = p + rr * t2;
+    float fres = 0.18 + 0.5 * pow(1.0 - abs(rd.y), 4.0);
+    col += ring(w.xy, 0.6) * 0.32 * fres;
+    vec3 c = 0.5 * (uBox0 + uBox1); c.y = GROUND;
+    float near = length(p.xz - c.xz);
+    if (near < 230.0) {
+      float sh = shadow(p + vec3(0.0, 0.5, 0.0), normalize(KEY));
+      float d = map(p).x;
+      float o = 0.35 + 0.65 * smoothstep(0.0, 38.0, d);
+      col *= mix(1.0, mix(0.3, 1.0, sh) * o, smoothstep(230.0, 150.0, near));
+    }
+  }
+  return col;
+}
+vec3 aces(vec3 x){ return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
+
+void main(){
+  vec2 s = (gl_FragCoord.xy - 0.5 * uRes) / uScale / 182.5;
+  vec3 ro = uCam, rd = normalize(uFwd + uRight * s.x * uTanH + uUp * s.y * uTanH);
+  vec3 col; bool hit = false; vec2 h; vec3 p;
+  vec2 bt = box(ro, rd);
+  if (bt.y > max(bt.x, 0.0)) {
+    float t = max(bt.x, 0.0);
+    for (int i = 0; i < 110; i++) {
+      p = ro + rd * t; h = map(p);
+      if (h.x < 0.02 + 0.00018 * t) { hit = true; break; }
+      t += h.x * 0.92;
+      if (t > bt.y) break;
+    }
+  }
+  if (hit) {
+    vec3 n = nrm(p), v = -rd, L = normalize(KEY);
+    float m = h.y;
+    vec3 base; float spec = 0.12, gloss = 34.0, sss = 1.0;
+    vec3 q = p - uHead;
+    if (m < 0.5) {
+      base = vec3(0.60, 0.31, 0.18);
+      spec = 0.1 + uSheen; gloss = 46.0;
+      float front = smoothstep(9.0, 14.0, q.z) * step(abs(q.y), 30.0);
+      if (front > 0.0) {
+        // cheeks
+        float bl = exp(-(pow(abs(q.x) - 10.0, 2.0) + pow(q.y + 5.0, 2.0)) / 18.0) * uFace.w;
+        base = mix(base, vec3(0.75, 0.22, 0.17), bl * 0.45);
+        // brows
+        float x = abs(q.x);
+        float yb = 9.0 + uFace.y + uFace.z * (x - 7.0);
+        float brow = smoothstep(1.7, 1.0, abs(q.y - yb)) * smoothstep(2.4, 3.4, x) * smoothstep(12.8, 11.4, x);
+        base = mix(base, vec3(0.05, 0.03, 0.02), brow * front);
+        // mouth
+        float u = q.x / uMouth.x;
+        float top = uMouth.y + uMouth.w * u * u, bot = uMouth.z + uMouth2.x * u * u;
+        float inside = smoothstep(1.0, 0.92, abs(u)) * smoothstep(bot - 0.35, bot + 0.35, q.y) * smoothstep(top + 0.35, top - 0.35, q.y);
+        vec3 mc = mix(vec3(0.12, 0.02, 0.03), vec3(0.35, 0.07, 0.07), smoothstep(bot, top, q.y));
+        if (uMouth2.y > 0.5) {
+          float th = uMouth2.y > 1.5 ? 0.5 * (top - bot) - 0.25 : 1.8;
+          float upper = smoothstep(top - th - 0.3, top - th + 0.2, q.y);
+          float lower = uMouth2.y > 1.5 ? smoothstep(bot + th + 0.3, bot + th - 0.2, q.y) : 0.0;
+          float seams = 0.82 + 0.18 * smoothstep(0.0, 0.25, abs(fract(q.x / 2.6 + 0.5) - 0.5));
+          mc = mix(mc, vec3(0.93, 0.89, 0.82) * seams * (0.75 + 0.25 * smoothstep(1.0, 0.2, abs(u))), max(upper, lower));
+        }
+        base = mix(base, mc, inside * front);
+        float lipU = smoothstep(1.4, 0.3, q.y - top) * step(top, q.y) * smoothstep(1.05, 0.8, abs(u));
+        float lipL = smoothstep(2.0, 0.4, bot - q.y) * step(q.y, bot) * smoothstep(1.0, 0.7, abs(u));
+        base = mix(base, vec3(0.52, 0.2, 0.16), (lipU * 0.55 + lipL * 0.4) * front);
+        float corner = exp(-pow(abs(q.x) - uMouth.x - 0.6, 2.0) / 0.8 - pow(q.y - top - uMouth.w * 0.9, 2.0) / 1.5);
+        base = mix(base, vec3(0.38, 0.15, 0.1), corner * 0.6 * front);
+      }
+      // stubble on a lean jaw
+      base = mix(base, vec3(0.3, 0.2, 0.16), uMouth2.z * smoothstep(-6.0, -12.0, q.y) * smoothstep(-30.0, -18.0, q.y) * smoothstep(6.0, 12.0, q.z) * step(length(q), 30.0));
+    } else if (m < 1.5) { float st = 0.5 + 0.5 * sin(q.x * 2.6 + q.z * 1.4 + 3.0 * sin(q.y * 0.4));
+      base = mix(vec3(0.035, 0.02, 0.012), vec3(0.11, 0.06, 0.035), st); spec = 0.35; gloss = 26.0; sss = 0.0; }
+    else if (m < 2.5) {
+      base = vec3(0.04, 0.09, 0.55); spec = 0.05; gloss = 10.0; sss = 0.0;
+      float band = smoothstep(uE[43].y + 12.0, uE[43].y + 16.0, p.y);
+      base = mix(base, vec3(0.02, 0.04, 0.25), band);
+      base = mix(base, vec3(0.85, 0.85, 0.9), smoothstep(0.86, 0.93, abs(n.x)) * step(p.y, uE[43].y + 12.0) * 0.8);
+    }
+    else if (m < 3.5) { base = p.y < GROUND + 3.5 ? vec3(0.8, 0.08, 0.06) : vec3(0.86, 0.86, 0.88); spec = 0.2; gloss = 30.0; sss = 0.0;
+      if (p.y > GROUND + 3.5 && p.y < GROUND + 5.0) base = vec3(0.15); }
+    else if (m < 4.5) {
+      vec3 ec = (q.x < 0.0 ? uE[25] : uE[26]).xyz;
+      vec3 d = normalize(p - ec), g = normalize(uCam - ec);
+      float c = dot(d, g);
+      base = vec3(0.9, 0.87, 0.82);
+      base = mix(base, vec3(0.2, 0.1, 0.04), smoothstep(0.84, 0.87, c));
+      base = mix(base, vec3(0.01), smoothstep(0.95, 0.965, c));
+      float ly = p.y - ec.y;
+      float lid = step(4.4 * (2.0 * uFace.x - 1.0) * 0.85, ly) + step(ly, -3.3);
+      float lt = 4.4 * (2.0 * uFace.x - 1.0) * 0.85;
+      base = mix(base, vec3(0.08, 0.04, 0.03), smoothstep(lt - 1.3, lt - 0.2, ly) * step(ly, lt));
+      if (lid > 0.5) base = vec3(0.6, 0.31, 0.18);
+      spec = lid > 0.5 ? 0.1 : 0.9; gloss = 120.0; sss = 0.0;
+    } else { base = vec3(0.06, 0.06, 0.07); spec = 1.2; gloss = 70.0; sss = 0.0; }
+
+    float sh = shadow(p + n * 2.0, L);
+    float o = ao(p, n);
+    float ndl = dot(n, L);
+    float wrap = clamp((ndl + 0.35) / 1.35, 0.0, 1.0);
+    vec3 dif = vec3(1.0, 0.9, 0.8) * 2.5 * mix(clamp(ndl, 0.0, 1.0), wrap, sss * 0.6) * mix(0.18, 1.0, sh);
+    dif += vec3(0.9, 0.2, 0.08) * sss * 0.6 * (wrap - clamp(ndl, 0.0, 1.0)) * mix(0.3, 1.0, sh);
+    vec3 F = normalize(vec3(0.75, 0.25, 0.6));
+    dif += vec3(0.35, 0.45, 0.95) * 0.55 * clamp(dot(n, F) * 0.5 + 0.5, 0.0, 1.0);
+    vec3 amb = mix(vec3(0.35, 0.1, 0.08), vec3(0.3, 0.28, 0.4), n.y * 0.5 + 0.5) * 0.65 * o;
+    float fr = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 3.0);
+    vec3 rimL = normalize(vec3(0.6, 0.35, -0.75)), rimR = normalize(vec3(-0.75, 0.2, -0.65));
+    vec3 rim = (vec3(1.0, 0.35, 0.25) * clamp(dot(n, rimL), 0.0, 1.0) * 2.2 + vec3(0.55, 0.35, 1.0) * clamp(dot(n, rimR), 0.0, 1.0) * 1.6) * fr * (0.6 + 0.4 * o);
+    vec3 hv = normalize(L + v);
+    float sp = pow(clamp(dot(n, hv), 0.0, 1.0), gloss) * spec * sh * (gloss + 8.0) / 25.0;
+    col = base * (dif * o + amb) + rim * (m < 0.5 ? 1.0 : 0.6) + vec3(1.0, 0.95, 0.9) * sp;
+    // fat burning: belly and love handles glow like embers while he trains
+    if (m < 0.5 && uBurn > 0.001) {
+      float w = 0.0;
+      for (int i = 2; i < 5; i++) w = max(w, smoothstep(1.28, 0.9, length((p - uE[i].xyz) / (uR[i].xyz * 1.08))));
+      float fl = 0.55 + 0.45 * sin(uTime * 5.0 + p.y * 0.18 + 2.0 * sin(p.x * 0.15 + uTime * 2.3));
+      col += vec3(1.0, 0.38, 0.05) * 1.25 * uBurn * w * fl * (0.15 + 0.85 * fr);
+    }
+  } else {
+    col = background(ro, rd);
+  }
+  col = aces(col * 1.05);
+  col = pow(col, vec3(1.0 / 2.2));
+  vec2 uv = gl_FragCoord.xy / uRes;
+  col *= 0.82 + 0.18 * smoothstep(1.15, 0.35, length(uv - 0.5) * 1.4);
+  col += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
+  gl_FragColor = vec4(col, 1.0);
+}`;
+
+const DBG = /[?&]debug/.test(location.search) ? Object.fromEntries(new URLSearchParams(location.search)) : null;
+const G3 = (() => {
+  const cv = $("gl");
+  let gl = null;
+  try { gl = cv.getContext("webgl", {antialias: false, alpha: false, powerPreference: "high-performance", preserveDrawingBuffer: DBG !== null}); } catch (e) {}
+  if (!gl) { cv.remove(); return null; }
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(s)); return null; } return s; };
+  const vs = sh(gl.VERTEX_SHADER, "attribute vec2 a; void main(){ gl_Position = vec4(a, 0.0, 1.0); }"), fs = sh(gl.FRAGMENT_SHADER, FS);
+  if (!vs || !fs) { cv.remove(); return null; }
+  const pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(pr)); cv.remove(); return null; }
+  gl.useProgram(pr);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const U = {};
+  for (const n of ["uRes", "uScale", "uCam", "uRight", "uUp", "uFwd", "uTanH", "uE[0]", "uR[0]", "uCa[0]", "uCb[0]", "uShoe[0]", "uB[0]", "uBox0", "uBox1", "uHead",
+    "uTime", "uBurn", "uSheen", "uProg", "uFlash", "uDb", "uMouth", "uMouth2", "uFace"]) U[n.replace("[0]", "")] = gl.getUniformLocation(pr, n);
+  let rs = Math.min(window.devicePixelRatio || 1, 1.5), visible = true;
+  const svg = $("scene");
+  function fit(){
+    const r = svg.getBoundingClientRect(), s = svg.parentNode.getBoundingClientRect();
+    Object.assign(cv.style, {left: (r.left - s.left) + "px", top: (r.top - s.top) + "px", width: r.width + "px", height: r.height + "px"});
+    cv.width = Math.max(2, Math.round(r.width * rs)); cv.height = Math.max(2, Math.round(r.height * rs));
+    gl.viewport(0, 0, cv.width, cv.height);
+  }
+  new ResizeObserver(fit).observe(svg); fit();
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(svg);
+  let acc = 0, n = 0, good = 0;
+  function adapt(dt){
+    acc += dt; n++;
+    if (n >= 30) { const avg = acc / n; acc = 0; n = 0;
+      if (avg > .028 && rs > .45) { rs = Math.max(.45, rs * .82); fit(); good = 0; }
+      else if (avg < .019 && rs < Math.min(devicePixelRatio || 1, 2)) { if (++good >= 4) { rs = Math.min(devicePixelRatio || 1, 2, rs * 1.12); fit(); good = 0; } }
+      else good = 0; }
+  }
+  if (DBG) window.__bench = (n = 20) => { const px = new Uint8Array(4), t0 = performance.now();
+    for (let i = 0; i < n; i++) { gl.drawArrays(gl.TRIANGLES, 0, 3); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }
+    return {msPerFrame: +((performance.now() - t0) / n).toFixed(1), size: cv.width + "x" + cv.height}; };
+  return {gl, cv, U, get visible(){ return visible; }, adapt, fit, get scale(){ return Math.min(cv.width / 400, cv.height / 365); }};
+})();
+if (!G3) $("chip").textContent = "3D needs WebGL";
+
+/* -------- camera, shared with the 2D effects layer -------- */
+const cam = {pos: [0, 0, 0], r: [1, 0, 0], u: [0, 1, 0], f: [0, 0, -1], tanH: .31};
+const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const nrm3 = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const lerp3 = (a, b, t) => [L(a[0], b[0], t), L(a[1], b[1], t), L(a[2], b[2], t)];
+function setCam(t){
+  const yaw = DBG?.yaw ? +DBG.yaw : .2 + .09 * Math.sin(t * .11), pitch = .05, d = 640, T = [0, DBG?.ty ? +DBG.ty : 52.5, 0];
+  if (DBG?.z) cam.tanH = .31 / +DBG.z;
+  cam.pos = [T[0] + d * Math.sin(yaw) * Math.cos(pitch), T[1] + d * Math.sin(pitch), T[2] + d * Math.cos(yaw) * Math.cos(pitch)];
+  cam.f = nrm3(sub3(T, cam.pos)); cam.r = nrm3(cross3(cam.f, [0, 1, 0])); cam.u = cross3(cam.r, cam.f);
+}
+const proj = P => { const v = sub3(P, cam.pos), z = dot3(v, cam.f);
+  return [dot3(v, cam.r) / (z * cam.tanH) * 182.5, -52.5 - dot3(v, cam.u) / (z * cam.tanH) * 182.5]; };
+
+/* -------- effects (SVG overlay): sweat, landing dust, level-up sparkles -------- */
 const fxG = $("fx"), fxB = $("fxBack");
 const pool = (n, tag, attrs, g) => Array.from({length: n}, () => ({el: mk(tag, {...attrs, opacity: 0}, g), life: 0}));
 const drops = pool(16, "path", {fill: "#d6efff", stroke: "#86bde8", "stroke-width": 1.2}, fxG);
-const dust = pool(8, "ellipse", {fill: "#f6d3c4"}, fxB);
-const stars = pool(18, "path", {fill: "#fff6c4", stroke: "#ffc93c", "stroke-width": 1.4, "stroke-linejoin": "round"}, fxG);
+const dust = pool(8, "ellipse", {fill: "#ffd9c9"}, fxB);
+const stars = pool(22, "path", {fill: "#fff6c4", stroke: "#ffc93c", "stroke-width": 1.4, "stroke-linejoin": "round"}, fxG);
+const embers = pool(14, "circle", {fill: "#ffb347"}, fxG);
 const spawn = (arr, o) => { const p = arr.find(q => q.life <= 0) || arr[0]; Object.assign(p, o); return p; };
 const rnd = (a, b) => a + Math.random() * (b - a);
-let sweatAcc = 0;
+let sweatAcc = 0, emberAcc = 0;
 function burst(x, y){
   for (let i = 0; i < stars.length; i++) {
     const a = (i / stars.length) * Math.PI * 2 + rnd(-.2, .2), v = rnd(90, 210);
@@ -757,7 +950,9 @@ function stepFx(dt){
   for (const p of drops) { if (p.life <= 0) continue; p.life -= dt / .9; p.vy += 430 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
     set(p.el, {d: `M${f1(p.x)} ${f1(p.y - 5)} q3.5 5 0 7.5 q-3.5 -2.5 0 -7.5z`, opacity: Math.max(0, p.life)}); }
   for (const p of dust) { if (p.life <= 0) continue; p.life -= dt / .55; const k = 1 - p.life;
-    set(p.el, {cx: f1(p.x + p.dir * k * 18), cy: f1(p.y - k * 6), rx: f1(5 + k * 16), ry: f1(3 + k * 6), opacity: Math.max(0, p.life * .6)}); }
+    set(p.el, {cx: f1(p.x + p.dir * k * 18), cy: f1(p.y - k * 6), rx: f1(5 + k * 16), ry: f1(3 + k * 6), opacity: Math.max(0, p.life * .35)}); }
+  for (const p of embers) { if (p.life <= 0) continue; p.life -= dt / p.max; p.vy -= 40 * dt; p.x += p.vx * dt + Math.sin(p.life * 9 + p.ph) * .4; p.y += p.vy * dt;
+    set(p.el, {cx: f1(p.x), cy: f1(p.y), r: f1(1 + 1.6 * p.life), opacity: Math.max(0, Math.min(1, p.life * 1.5))}); }
   for (const p of stars) { if (p.life <= 0) continue; p.life -= dt / p.max; p.vy += 120 * dt; p.vx *= .985; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += 200 * dt;
     const r = 7 * p.s * (.5 + p.life), i = r * .28;
     set(p.el, {d: `M0 ${-r} L${i} ${-i} L${r} 0 L${i} ${i} L0 ${r} L${-i} ${i} L${-r} 0 L${-i} ${-i}Z`, transform: `translate(${f1(p.x)} ${f1(p.y)}) rotate(${f1(p.rot)})`, opacity: Math.max(0, Math.min(1, p.life * 1.6))}); }
@@ -766,24 +961,28 @@ function stepFx(dt){
 /* springs give the body weight: belly jiggle, head bob, squash on landing */
 const sp = {jig: {x: 0, v: 0}, head: {x: 0, v: 0}, sq: {x: 0, v: 0}};
 const spring = (s, k, c, f, dt) => { s.v += (-k * s.x - c * s.v + f) * dt; s.x = clamp(s.x + s.v * dt, -14, 14); };
-let pHy = null, pVel = 0, pLift = 0;
+let pHy = null, pVel = 0, pLift = 0, flash = 0;
 
-function shoe(s, foot, hy){
-  const sg = s === "L" ? -1 : 1, x = foot[0] + sg * 2, y = foot[1] + hy;
-  R["shoe" + s].setAttribute("d", `M${f1(x - sg * 9)} ${f1(y - 9)} Q${f1(x)} ${f1(y - 13)} ${f1(x + sg * 8)} ${f1(y - 7)} Q${f1(x + sg * 21)} ${f1(y - 5)} ${f1(x + sg * 21)} ${f1(y + 3)} L${f1(x - sg * 13)} ${f1(y + 3)} Q${f1(x - sg * 15)} ${f1(y - 5)} ${f1(x - sg * 9)} ${f1(y - 9)}Z`);
-  R["sole" + s].setAttribute("d", `M${f1(x - sg * 13)} ${f1(y + 4)} L${f1(x + sg * 20)} ${f1(y + 4)}`);
-  R["lace" + s].setAttribute("d", `M${f1(x - sg * 2)} ${f1(y - 9)} l${sg * 5} 3 M${f1(x + sg * 3)} ${f1(y - 8)} l${sg * 5} 3`);
-}
+const EA = new Float32Array(44 * 4), RA = new Float32Array(44 * 4), CA = new Float32Array(11 * 4), CB = new Float32Array(11 * 4),
+  SHOE = new Float32Array(8), BND = new Float32Array(32);
+const GROUPS = {0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: []};
+function putE(i, g, c, r, k){ EA.set([c[0], c[1], c[2], 0], i * 4); RA.set([Math.max(.4, r[0]), Math.max(.4, r[1]), Math.max(.4, r[2]), k], i * 4); GROUPS[g].push([c, Math.max(r[0], r[1], r[2])]); }
+function putC(i, g, a, ra, b, rb){ CA.set([a[0], a[1], a[2], ra], i * 4); CB.set([b[0], b[1], b[2], rb], i * 4); GROUPS[g].push([a, ra], [b, rb]); }
 
 function draw(P, m, eff, dt, working){
-  const lean = P.lean || 0, lift = P.lift || 0;
-  const sh = L(36, 52, m), ch = L(sh - 3, sh - 9, m), wa = L(48, 23, m), hipH = L(36, 25, m), nw = L(15, 19, m), trap = L(0, 9, m);
-  const TH = 54, SHN = 50, UA = 44, FA = 40, hx = L(17, 15, m), r = Math.PI / 180;
-  const legPt = (s, [t, sn, f]) => { const sg = s === "L" ? -1 : 1;
-    const k = [sg * hx + sg * TH * Math.sin(t * r), TH * Math.cos(t * r) * f];
-    return {hip: [sg * hx, 0], knee: k, foot: [k[0] + sg * SHN * Math.sin(sn * r), k[1] + SHN * Math.cos(sn * r)]}; };
-  const lL = legPt("L", P.ll || STAND.ll), lR = legPt("R", P.rl || STAND.rl);
-  const hy = 96 - Math.max(lL.foot[1], lR.foot[1]) - lift;
+  const now = performance.now() / 1000;
+  for (const k in GROUPS) GROUPS[k].length = 0;
+  const lean = P.lean || 0, lift = P.lift || 0, rad = Math.PI / 180;
+  const fat = 1 - smooth(0, .85, m), mus = smooth(.2, 1, m), abs6 = smooth(.5, 1, m);
+  const TH = 64, SHN = 60, UA = 46, FA = 42, hx = L(16, 13.5, m);
+  const legOf = (sg, [t, sn, f]) => {
+    const kx = sg * hx + sg * TH * Math.sin(t * rad), ky = TH * Math.cos(t * rad) * f, kz = TH * Math.abs(Math.cos(t * rad)) * Math.sqrt(Math.max(0, 1 - f * f));
+    return {hip: [sg * hx, 0, 0], knee: [kx, ky, kz], foot: [kx + sg * SHN * Math.sin(sn * rad), ky + SHN * Math.cos(sn * rad), 0]};
+  };
+  const lL = legOf(-1, P.ll || STAND.ll), lR = legOf(1, P.rl || STAND.rl);
+  const low = Math.max(lL.foot[1], lR.foot[1]);
+  for (const l of [lL, lR]) if (l.foot[1] < low - 8) l.foot[2] = l.knee[2] * .85;
+  const hy = 96 - low - lift;
 
   // physics
   if (pHy === null) pHy = hy;
@@ -791,147 +990,149 @@ function draw(P, m, eff, dt, working){
   pHy = hy; pVel = vel;
   spring(sp.jig, 170, 9, -acc * .012, dt);
   spring(sp.head, 260, 17, -acc * .004, dt);
+  const W = q => [q[0], -hy - q[1], q[2]];
   if (pLift > 3 && lift < .8) {
     sp.sq.v += 2.4;
-    for (const l of [lL, lR]) for (const dir of [-1, 1]) spawn(dust, {x: l.foot[0] + dir * 8, y: 98, dir, life: 1});
+    for (const l of [lL, lR]) { const s = proj(W(l.foot)); for (const dir of [-1, 1]) spawn(dust, {x: s[0] + dir * 8, y: s[1] + 3, dir, life: 1}); }
   }
   pLift = lift;
   spring(sp.sq, 190, 11, 0, dt);
-  const sq = clamp(sp.sq.x, -1, 1) * .07, jig = sp.jig.x * (1 - m);
+  const sq = clamp(sp.sq.x, -1, 1) * .06, jig = sp.jig.x * fat, breath = 1 + .018 * Math.sin(now * 2 * Math.PI / 3.6);
 
-  // legs and shoes (world space)
-  const W = p => [p[0], p[1] + hy], legDef = smooth(.5, 1, m);
-  for (const [s, l] of [["L", lL], ["R", lR]]) {
-    setLimb(R["th" + s], W(l.hip), W(l.knee), L(21, 18.5, m), L(13, 12, m), L(4, 6.5, m), .35, legDef);
-    setLimb(R["ca" + s], W(l.knee), W(l.foot), L(12.5, 11.5, m), L(8, 7.5, m), L(2, 6, m), .3, legDef * .8);
-    shoe(s, l.foot, hy);
-  }
-  set($("shadow"), {rx: f1(48 + 26 * (1 - m) - lift * .8), opacity: f1(.45 - lift / 70)});
-  up.setAttribute("transform", `translate(0 ${f1(hy)}) rotate(${f1(lean)}) scale(${(1 + sq).toFixed(3)} ${(1 - sq).toFixed(3)})`);
-
-  // torso: pear-shaped belly -> V-taper with traps
-  R.neck.setAttribute("d", `M${-nw} -156 L${-nw} -124 L${nw} -124 L${nw} -156Z`);
-  R.torso.setAttribute("d", `M${f1(-nw)} -131 C${f1(-nw - 10)} ${f1(-126 + trap * .2)} ${f1(-sh + 6)} ${f1(-124 + trap)} ${f1(-sh)} -114`
-    + ` C${f1(-sh - 5)} -104 ${f1(-sh + 2)} -94 ${f1(-ch)} -86 C${f1(-ch - L(10, 0, m))} -70 ${f1(-wa - L(12, 0, m))} -56 ${f1(-wa)} -36`
-    + ` C${f1(-wa + 1)} -20 ${f1(-hipH)} -12 ${f1(-hipH)} 0 L${f1(hipH)} 0 C${f1(hipH)} -12 ${f1(wa - 1)} -20 ${f1(wa)} -36`
-    + ` C${f1(wa + L(12, 0, m))} -56 ${f1(ch + L(10, 0, m))} -70 ${f1(ch)} -86 C${f1(sh - 2)} -94 ${f1(sh + 5)} -104 ${f1(sh)} -114`
-    + ` C${f1(sh - 6)} ${f1(-124 + trap)} ${f1(nw + 10)} ${f1(-126 + trap * .2)} ${f1(nw)} -131Z`);
-  const td = R.torso.getAttribute("d"); R.tsh.setAttribute("d", td); R.tvs.setAttribute("d", td);
-  set(R.serr, {d: [-1, 1].map(s => `M${f1(s * (ch - 3))} -82 l${-s * 7} 4 M${f1(s * (ch - 2))} -73 l${-s * 7} 4`).join(" "), opacity: f1(smooth(.6, 1, m))});
-
-  // shorts follow the thighs
-  const half = l => [l.hip[0] + (l.knee[0] - l.hip[0]) * .5, l.hip[1] + (l.knee[1] - l.hip[1]) * .5];
-  const a = half(lL), b = half(lR), w = L(21, 18.5, m) * .95;
-  R.shorts.setAttribute("d", `M${f1(-hipH - 4)} -12 L${f1(hipH + 4)} -12 L${f1(b[0] + w)} ${f1(b[1])} L${f1(b[0] - w)} ${f1(b[1])} Q0 20 ${f1(a[0] + w)} ${f1(a[1])} L${f1(a[0] - w)} ${f1(a[1])}Z`);
-  R.stripe.setAttribute("d", `M${f1(-hipH - 3)} -8 L${f1(a[0] - w + 2)} ${f1(a[1] - 2)} M${f1(hipH + 3)} -8 L${f1(b[0] + w - 2)} ${f1(b[1] - 2)}`);
-  R.band.setAttribute("d", `M${f1(-hipH - 4)} -16 L${f1(hipH + 4)} -16 L${f1(hipH + 4)} -9 L${f1(-hipH - 4)} -9Z`);
-
-  // belly hangs over the waistband and jiggles
-  const s1 = smooth(0, .8, m), bRx = L(52, 6, s1), bRy = L(46, 6, s1), bcy = L(-32, -40, m);
-  set(R.bellyG, {transform: `translate(0 ${f1(bcy + jig * .9)}) scale(${f1((1 + sq * 1.5 - jig * .004) * 100) / 100} ${f1((1 - sq * 1.5 + jig * .006) * 100) / 100})`, opacity: f1(1 - smooth(.55, .8, m))});
-  set(R.belly, {rx: f1(bRx), ry: f1(bRy)});
-  set(R.bellyS, {cx: f1(bRx * .22), cy: f1(bRy * .18), rx: f1(bRx * .72), ry: f1(bRy * .76)});
-  set(R.bellyH, {cx: f1(-bRx * .38), cy: f1(-bRy * .4), rx: f1(bRx * .28), ry: f1(bRy * .2)});
-  const ny = L(bcy + bRy * .3 + jig, -30, smooth(.5, .9, m));
-  R.navel.setAttribute("d", `M-4 ${f1(ny)} q4 5 8 0`);
-
-  // chest: soft and low -> big and square
-  const pw = L(26, 40, m), py = L(-68, -84, m);
-  const pec = s => `M${s * 2} -106 C${f1(s * pw * .55)} -110 ${f1(s * (pw + 3))} -104 ${f1(s * pw)} ${f1(py + 2)} C${f1(s * pw * .85)} ${f1(py + L(12, 7, m))} ${s * 12} ${f1(py + L(10, 6, m))} ${s * 2} ${f1(py - L(0, 4, m))}Z`;
-  R.pecL.setAttribute("d", pec(-1)); R.pecR.setAttribute("d", pec(1));
-  set(R.pecG, {transform: `translate(0 ${f1(jig * .6)})`, "fill-opacity": f1(L(.22, .4, m)), "stroke-opacity": f1(L(.45, .95, m))});
-  R.absG.setAttribute("opacity", f1(smooth(.55, 1, m)));
-  // fat glows yellow and burns away; muscle fibres show through on his right side as he gets fit
-  const fatO = (1 - smooth(.1, .75, m)) * .9 * (working ? .82 + .18 * Math.sin(performance.now() / 160) : 1);
-  R.fatG.setAttribute("opacity", f1(fatO * 100) / 100);
-  set(R.fatB, {cx: 0, cy: f1(bcy + jig * .9 + 4), rx: f1(bRx * .86), ry: f1(bRy * .8)});
-  for (const [el, sg] of [[R.fatHL, -1], [R.fatHR, 1]]) set(el, {cx: f1(sg * (wa - 4)), cy: f1(-26 + jig * .5), rx: f1(L(14, 3, m)), ry: f1(L(12, 3, m))});
-  for (const [el, sg] of [[R.fatCL, -1], [R.fatCR, 1]]) set(el, {cx: f1(sg * pw * .55), cy: f1(py - 2 + jig * .6), rx: f1(L(14, 4, m)), ry: f1(L(9, 3, m))});
-  const musO = smooth(.6, 1, m) * .88;
-  set(R.torsoM, {d: R.torso.getAttribute("d"), opacity: f1(musO * 100) / 100});
-  set(R.musLines, {opacity: f1(musO * 100) / 100, d: `M2 -106 C${f1(pw * .6)} -110 ${f1(pw + 3)} -104 ${f1(pw)} ${f1(py + 2)} C${f1(pw * .8)} ${f1(py + 8)} 12 ${f1(py + 6)} 2 ${f1(py - 4)} M3 -74 H17 M3 -60 H17 M3 -46 H17 M17 -78 V-34 M${f1(wa - 1)} -60 Q${f1(wa - 4)} -40 18 -28 M${f1(nw)} -131 C${f1(nw + 10)} ${f1(-126 + trap * .2)} ${f1(sh - 6)} ${f1(-124 + trap)} ${f1(sh)} -114`});
-  for (const k of ["thR", "caR", "uaR", "faR"]) R[k].r.setAttribute("opacity", f1(musO * 100) / 100);
-  R.obl.setAttribute("d", `M${f1(-wa + 1)} -60 Q${f1(-wa + 4)} -40 -18 -28 M${f1(wa - 1)} -60 Q${f1(wa - 4)} -40 18 -28`);
-
-  // head: round with jowls and double chin -> square jaw
-  const hc = -168 + sp.head.x, hw = L(31, 25, m), jw = L(30, 12, m), by = hc + L(30, 28, m), jy = L(26, 12, m);
-  R.face.setAttribute("d", `M${f1(-hw)} ${f1(hc)} A${f1(hw)} ${f1(hw * 1.05)} 0 0 1 ${f1(hw)} ${f1(hc)} C${f1(hw)} ${f1(hc + jy)} ${f1(jw)} ${f1(by)} 0 ${f1(by)} C${f1(-jw)} ${f1(by)} ${f1(-hw)} ${f1(hc + jy)} ${f1(-hw)} ${f1(hc)}Z`);
-  set(R.jowl, {d: `M${f1(-hw * .85)} ${f1(hc + 12)} C${f1(-hw * .7)} ${f1(by)} ${f1(hw * .7)} ${f1(by)} ${f1(hw * .85)} ${f1(hc + 12)} C${f1(hw * .4)} ${f1(by - 6)} ${f1(-hw * .4)} ${f1(by - 6)} ${f1(-hw * .85)} ${f1(hc + 12)}Z`, opacity: f1(.32 * (1 - m))});
-  set(R.chin2, {d: `M-15 ${f1(by + 3 + jig * .3)} Q0 ${f1(by + 11 + jig * .4)} 15 ${f1(by + 3 + jig * .3)}`, opacity: f1(1 - smooth(0, .6, m))});
-  set(R.earL, {cx: f1(-hw + 1), cy: f1(hc + 3), rx: 6, ry: 9}); set(R.earR, {cx: f1(hw - 1), cy: f1(hc + 3), rx: 6, ry: 9});
-  R.hair.setAttribute("d", `M${f1(-hw - 1)} ${f1(hc - 4)} C${f1(-hw - 2)} ${f1(hc - hw - 10)} ${f1(-hw * .2)} ${f1(hc - hw - 20)} ${f1(hw * .45)} ${f1(hc - hw - 14)} C${f1(hw + 4)} ${f1(hc - hw - 10)} ${f1(hw + 3)} ${f1(hc - hw * .4)} ${f1(hw + 1)} ${f1(hc - 4)} C${f1(hw * .7)} ${f1(hc - hw * .62)} ${f1(hw * .1)} ${f1(hc - hw * .5)} ${f1(-hw * .25)} ${f1(hc - hw * .62)} C${f1(-hw * .6)} ${f1(hc - hw * .5)} ${f1(-hw * .9)} ${f1(hc - hw * .35)} ${f1(-hw - 1)} ${f1(hc - 4)}Z`);
-  R.quiff.setAttribute("d", `M${f1(-hw * .55)} ${f1(hc - hw * .58)} C${f1(-hw * .7)} ${f1(hc - hw - 22)} ${f1(hw * .4)} ${f1(hc - hw - 30)} ${f1(hw * .85)} ${f1(hc - hw - 12)} C${f1(hw * .4)} ${f1(hc - hw - 14)} ${f1(hw * .2)} ${f1(hc - hw * .9)} ${f1(-hw * .1)} ${f1(hc - hw * .62)}Z`);
-  R.hairHi.setAttribute("d", `M${f1(-hw * .35)} ${f1(hc - hw - 6)} Q${f1(hw * .1)} ${f1(hc - hw - 20)} ${f1(hw * .55)} ${f1(hc - hw - 15)}`);
-  set(R.stub, {d: `M${f1(-hw * .8)} ${f1(hc + 14)} C${f1(-jw)} ${f1(by + 1)} ${f1(jw)} ${f1(by + 1)} ${f1(hw * .8)} ${f1(hc + 14)} C${f1(hw * .5)} ${f1(by - 4)} ${f1(-hw * .5)} ${f1(by - 4)} ${f1(-hw * .8)} ${f1(hc + 14)}Z`, opacity: f1(.28 * smooth(.5, 1, m))});
-  set(R.hband, {x: f1(-hw * .9), y: f1(hc - hw * .52), width: f1(hw * 1.8), height: 8, opacity: working ? 1 : 0});
-  const blush = {rx: f1(L(8, 5, m)), ry: f1(L(5, 3, m))};
-  set(R.blushL, {...blush, cx: f1(-hw * .62), cy: f1(hc + 11 + jig * .3)}); set(R.blushR, {...blush, cx: f1(hw * .62), cy: f1(hc + 11 + jig * .3)});
-  const blink = (performance.now() % 4300) < 130 ? .12 : 1, ey = hc + 1;
-  for (const [s, sg] of [["L", -1], ["R", 1]]) {
-    const ex = sg * 10.5;
-    set(R["ew" + s], {cx: ex, cy: f1(ey), rx: 5.2, ry: f1(5.2 * blink)});
-    set(R["pu" + s], {cx: ex + .5, cy: f1(ey + .6), opacity: blink > .5 ? 1 : 0});
-    set(R["gl" + s], {cx: ex + 1.6, cy: f1(ey - .8), opacity: blink > .5 ? 1 : 0});
-    const worry = (1 - smooth(0, .55, m)) * (1 - eff), boss = smooth(.7, 1, m) * (1 - eff);
-    R["br" + s].setAttribute("d", `M${sg * 16} ${f1(hc - 10 + worry * 2 - boss * 1)} Q${sg * 11} ${f1(hc - 14 + eff * 2 - worry * 2)} ${sg * 5} ${f1(hc - 10 + eff * 4 - worry * 6 + boss * 3)}`);
-  }
-  R.nose.setAttribute("d", `M-1 ${f1(hc + 4)} Q-6 ${f1(hc + 12)} 0 ${f1(hc + 13)} Q3 ${f1(hc + 13)} 4.5 ${f1(hc + 11)}`);
-  const mo = P.mouth || 0, my = hc + 20;
-  if (eff > .5) {
-    set(R.mouth, {d: `M-10 ${f1(my - 3)} Q0 ${f1(my - 5)} 10 ${f1(my - 3)} L9 ${f1(my + 4)} Q0 ${f1(my + 6)} -9 ${f1(my + 4)}Z`, fill: "#fff"});
-    set(R.teeth, {d: `M-9 ${f1(my + .5)} H9`, opacity: 1});
-  } else if (mo > .1) {
-    set(R.mouth, {d: `M-7 ${f1(my)} a7 ${f1(2 + 6 * mo)} 0 1 0 14 0 a7 ${f1(2 + 6 * mo)} 0 1 0 -14 0`, fill: "#7a2a22"}); R.teeth.setAttribute("opacity", 0);
-  } else if (m < .35) {   // worried little frown
-    set(R.mouth, {d: `M-7 ${f1(my + 2)} Q0 ${f1(my - 3)} 7 ${f1(my + 2)} Q0 ${f1(my - 1)} -7 ${f1(my + 2)}Z`, fill: "#8e3328"}); R.teeth.setAttribute("opacity", 0);
-  } else if (m > .72) {   // confident toothy grin
-    set(R.mouth, {d: `M-12 ${f1(my - 3)} Q0 ${f1(my - 1)} 12 ${f1(my - 3)} Q0 ${f1(my + 12)} -12 ${f1(my - 3)}Z`, fill: "#fff"});
-    set(R.teeth, {d: `M-11 ${f1(my + 1.5)} Q0 ${f1(my + 4)} 11 ${f1(my + 1.5)}`, opacity: 1});
-  } else {
-    set(R.mouth, {d: `M-10 ${f1(my - 2)} Q0 ${f1(my + 8)} 10 ${f1(my - 2)} Q0 ${f1(my + 3)} -10 ${f1(my - 2)}Z`, fill: "#8e3328"}); R.teeth.setAttribute("opacity", 0);
-  }
-  // smaller, more realistic head on a thicker neck
-  R.head.setAttribute("transform", `translate(0 ${f1(jig * .15 + 3)}) translate(0 -138) scale(.84) translate(0 138)`);
-
+  // upper body: local coords (x right, y up from hip, z forward) -> world
+  const ca = Math.cos(-lean * rad), sa = Math.sin(-lean * rad);
+  const U = (x, y, z) => { x *= 1 + sq; y *= 1 - sq; return [x * ca - y * sa, -hy + x * sa + y * ca, z]; };
+  const shX = L(29, 36, m);
+  putE(0, 0, U(0, L(94, 97, m), L(-1, 0, m)), [L(31, 34, m) * breath, L(28, 26, m), L(23, 20, m) * breath], 10);       // chest
+  putE(1, 0, U(0, 58, 0), [L(31, 21, m), 40, L(25, 15, m)], 12);                                                           // abdomen
+  putE(2, 0, U(0, L(42, 52, m) - jig * .9, L(13, 2, m)), [L(12, 41, fat), L(16, 38, fat), L(8, 35, fat)], 12);           // belly
+  for (const [i, sg] of [[3, -1], [4, 1]]) putE(i, 0, U(sg * L(30, 18, m), 34 - jig * .5, -2), [L(4, 15, fat), L(6, 13, fat), L(6, 14, fat)], 9);  // love handles
+  for (const [i, sg] of [[5, -1], [6, 1]]) putE(i, 0, U(sg * L(13, 14, m), L(86, 97, m) - jig * .6, L(15, 17.5, m)), [L(13, 17, m), L(12, 11.5, m), L(9, 9.5, m)], L(7, 3.5, mus));  // pecs
+  for (const [i, sg] of [[7, -1], [8, 1]]) putE(i, 0, U(sg * L(22, 27, m), 84, -4), [L(8, 14, mus), L(18, 26, mus), L(12, 14, mus)], 8);   // lats
+  for (const [i, sg] of [[9, -1], [10, 1]]) putE(i, 0, U(sg * 13, L(119, 122, m), -4), [L(9, 17, mus), L(5, 9, mus), L(9, 12, mus)], 8);   // traps
+  let ai = 11;
+  for (const y of [75, 62, 49]) for (const sg of [-1, 1]) putE(ai++, 0, U(sg * 5.6, y, L(0, 13.2, abs6)), [L(1, 5.2, abs6), L(1, 5.6, abs6), L(1, 3.4, abs6)], 2.2);
+  putC(0, 0, U(0, 114, -2), L(14, 14.5, m), U(0, L(140, 146, m), -1), L(13, 12, m));                                              // neck
+  // head
+  const hc = U(0, L(160, 166, m) - sp.head.x - jig * .15, L(4, 1, m));
+  putE(17, 1, hc, [19.5, 23, 21], 4);
+  putE(18, 1, [hc[0], hc[1] - 11, hc[2] + 4], [L(17.5, 15.5, m), L(11.5, 10, m), L(16.5, 15.5, m)], 6);                  // jaw
+  putE(19, 1, [hc[0], hc[1] - L(20, 14, m), hc[2] + L(8, 0, m)], [L(13, 1, m), L(7, 1, m), L(12, 1, m)], 5);           // double chin
+  putE(20, 1, [hc[0], hc[1] - 3, hc[2] + 20.5], [3.2, 5, 4], 2.5);                                                        // nose
+  for (const [i, sg] of [[21, -1], [22, 1]]) putE(i, 1, [hc[0] + sg * 19, hc[1] + 1, hc[2] - 1], [3.5, 6.5, 5], 2);   // ears
+  for (const [i, sg] of [[23, -1], [24, 1]]) putE(i, 1, [hc[0] + sg * 10.5, hc[1] - 6, hc[2] + L(12, 9, m)], [L(9, 2, m), L(8, 2, m), L(8, 2, m)], 5);  // cheeks
+  for (const [i, sg] of [[25, -1], [26, 1]]) putE(i, 1, [hc[0] + sg * 7, hc[1] + 3, hc[2] + 16.6], [4, 4, 4], 0);      // eyes
+  putE(27, 1, [hc[0], hc[1] + 2.5, hc[2] - 1.5], [21.3, 23, 22.6], 0);                                                    // hair cap
+  putE(28, 1, [hc[0] + 2, hc[1] + 21, hc[2] + 8], [14, 7.5, 12], 0);                                                     // quiff
   // arms
   const hands = {};
-  for (const s of ["L", "R"]) {
-    const sg = s === "L" ? -1 : 1;
+  for (const [s, sg, o, c] of [["L", -1, 29, 1], ["R", 1, 34, 3]]) {
     let [ua, fa] = P[s === "L" ? "la" : "ra"] || STAND.la;
-    if (ua < 60) { const out = L(20, 5, m) * (1 - ua / 60); ua += out; fa += out; }   // a big belly pushes hanging arms out
-    const S0 = [sg * (sh - 9), -110], E = [S0[0] + sg * UA * Math.sin(ua * r), S0[1] + UA * Math.cos(ua * r)];
-    const Hd = [E[0] + sg * FA * Math.sin(fa * r), E[1] + FA * Math.cos(fa * r)];
+    if (ua < 60) { const out = L(16, 4, m) * (1 - ua / 60); ua += out; fa += out; }
+    const S0 = [sg * shX, 110], E2 = [S0[0] + sg * UA * Math.sin(ua * rad), S0[1] - UA * Math.cos(ua * rad)];
+    const H2 = [E2[0] + sg * FA * Math.sin(fa * rad), E2[1] - FA * Math.cos(fa * rad)];
+    const push = x => Math.max(0, (shX - 2 - Math.abs(x)) * 1.05 + (Math.abs(x) < shX - 2 ? 12 : 0));
+    const zE = push(E2[0]), zH = Math.max(push(H2[0]), zE * .9);
+    const S = U(S0[0], S0[1], 0), El = U(E2[0], E2[1], zE), Hd = U(H2[0], H2[1], zH);
     hands[s] = Hd;
-    setLimb(R["ua" + s], S0, E, L(14, 17, m), L(10, 10.5, m), L(2, 8, m) * (1 + .5 * (P.flex || 0)), .45, smooth(.45, 1, m));
-    setLimb(R["fa" + s], E, Hd, L(10.5, 11.5, m), L(7, 7.5, m), L(1, 4.5, m), .3, smooth(.6, 1, m) * .7);
-    const ang = Math.atan2(E[1] - S0[1], E[0] - S0[0]) * 180 / Math.PI, dc = [S0[0] + (E[0] - S0[0]) * .1, S0[1] + (E[1] - S0[1]) * .1];
-    const delt = {cx: f1(dc[0]), cy: f1(dc[1]), rx: f1(L(12, 18, m)), ry: f1(L(10.5, 15, m)), transform: `rotate(${f1(ang)} ${f1(dc[0])} ${f1(dc[1])})`};
-    set(R["de" + s], {...delt, "stroke-opacity": f1(smooth(.35, .9, m)), fill: s === "R" && musO > .45 ? "url(#musc)" : "url(#skinL)"}); set(R["deo" + s], delt);
-    const fist = P["fist" + s] || 1;
-    set(R["hd" + s], {cx: f1(Hd[0]), cy: f1(Hd[1]), r: f1(8.5 * fist)});
-    set(R["tb" + s], {cx: f1(Hd[0] - sg * 6 * fist), cy: f1(Hd[1] - 3), rx: f1(3.5 * fist), ry: f1(5 * fist)});
-    set(R["db" + s], {opacity: P._ex?.prop === "db" ? 1 : 0, transform: `translate(${f1(Hd[0])} ${f1(Hd[1])})`});
-    set(R["bw" + s], {opacity: P._ex?.prop === "bowl" && s === "L" ? 1 : 0, transform: `translate(${f1(Hd[0] + 10)} ${f1(Hd[1] - 6)})`});
+    const flex = 1 + .45 * (P.flex || 0), fist = P["fist" + s] || 1;
+    putE(o, 2 + (sg > 0), lerp3(S, El, .08), [L(11, 15.5, m), L(11, 14.5, m), L(11, 14.5, m)], 6);                       // deltoid
+    const mid = lerp3(S, El, .5);
+    putE(o + 1, 2 + (sg > 0), [mid[0], mid[1], mid[2] + L(2, 5, m)], [L(7.5, 10.5, m) * flex, L(9, 12, m), L(7.5, 10, m) * flex], 5);  // biceps
+    putE(o + 2, 2 + (sg > 0), [mid[0], mid[1], mid[2] - L(2, 5, m)], [L(8, 9.5, m), L(10, 13, m), L(8, 9, m)], 5);           // triceps
+    putE(o + 3, 2 + (sg > 0), lerp3(El, Hd, .28), [L(7.5, 9.5, m), L(8.5, 11, m), L(7.5, 9.5, m)], 5);                       // forearm
+    putE(o + 4, 2 + (sg > 0), Hd, [6.5 * fist, 7.5 * fist, 7 * fist], 4);                                                     // fist
+    putC(c, 2 + (sg > 0), S, L(10, 11, m), El, L(7.5, 8, m));
+    putC(c + 1, 2 + (sg > 0), El, L(7.5, 8.5, m), Hd, L(5.2, 5.8, m));
   }
+  // legs and shoes
+  for (const [l, sg, qi, ci, g] of [[lL, -1, 39, 5, 4], [lR, 1, 41, 7, 5]]) {
+    const hip = W(l.hip), knee = W(l.knee), foot = W(l.foot), ankle = [foot[0], foot[1] + 9, foot[2] - 2];
+    putC(ci, g, hip, L(17, 15.5, m), knee, L(10.5, 10, m));
+    putC(ci + 1, g, knee, L(9.5, 9.8, m), ankle, L(6, 6, m));
+    const qm = lerp3(hip, knee, .45);
+    putE(qi, g, [qm[0], qm[1], qm[2] + L(2, 5, m)], [L(13, 14, mus), L(14, 18, mus), L(12, 13.5, mus)], 7);                    // quads
+    const cm = lerp3(knee, ankle, .3);
+    putE(qi + 1, g, [cm[0], cm[1], cm[2] - L(2, 5, m)], [L(7.5, 9.5, mus), L(10, 13, mus), L(8, 10, mus)], 5);                  // calves
+    const shoe = [foot[0] + sg, foot[1] + 3.5, foot[2] + 6];
+    SHOE.set([shoe[0], shoe[1], shoe[2], 0], (g - 4) * 4); GROUPS[g].push([shoe, 17]);
+    putC(9 + (g - 4), 6, hip, L(19, 17.5, m), lerp3(hip, knee, .5), L(16.5, 14.5, m));                                          // shorts legs
+  }
+  putE(43, 6, U(0, 3, 0), [L(32, 23, m), 21, L(26, 18, m)], 0);                                                                  // shorts seat
+  const db = P._ex?.prop === "db";
+  if (db) for (const h of [hands.L, hands.R]) GROUPS[7].push([h, 19]);
+  else GROUPS[7].push([[0, -500, 0], 1]);
+
+  // bounds
+  const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+  for (let g = 0; g < 8; g++) {
+    const it = GROUPS[g]; if (!it.length) { BND.set([0, -900, 0, 1], g * 4); continue; }
+    const c = [0, 0, 0]; for (const [p] of it) { c[0] += p[0] / it.length; c[1] += p[1] / it.length; c[2] += p[2] / it.length; }
+    let R = 0; for (const [p, r] of it) R = Math.max(R, Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2]) + r);
+    BND.set([c[0], c[1], c[2], R + 3], g * 4);
+    if (g === 7 && !db) continue;
+    for (const [p, r] of it) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], p[k] - r - 4); hi[k] = Math.max(hi[k], p[k] + r - (-4)); }
+  }
+
+  // face
+  const worry = (1 - smooth(0, .55, m)) * (1 - eff), boss = smooth(.7, 1, m) * (1 - eff), mo = P.mouth || 0;
+  const blink = (performance.now() % 4300) < 140 ? .05 : 1;
+  const eyeOpen = blink * (eff > .5 ? .6 : 1 - .15 * boss);
+  let mouth, mouth2;
+  if (eff > .5) { mouth = [6.5, -9.0, -12.0, .4]; mouth2 = [.6, 2]; }
+  else if (mo > .1) { mouth = [4.5, -8.2, -8.6 - 6 * mo, -1.5]; mouth2 = [3 * mo, 0]; }
+  else if (m < .35) { mouth = [5.5, -10.3, -11.3, -1.3]; mouth2 = [-1.3, 0]; }
+  else if (m > .72) { mouth = [7.2, -9.4, -12.4, 2.4]; mouth2 = [4.4, 1]; }
+  else { mouth = [6.5, -9.8, -10.9, 1.6]; mouth2 = [1.6, 0]; }
+
+  setCam(now);
+  if (G3 && G3.visible) {
+    const {gl, cv, U: u} = G3;
+    gl.uniform2f(u.uRes, cv.width, cv.height); gl.uniform1f(u.uScale, G3.scale);
+    gl.uniform3fv(u.uCam, cam.pos); gl.uniform3fv(u.uRight, cam.r); gl.uniform3fv(u.uUp, cam.u); gl.uniform3fv(u.uFwd, cam.f); gl.uniform1f(u.uTanH, cam.tanH);
+    gl.uniform4fv(u.uE, EA); gl.uniform4fv(u.uR, RA); gl.uniform4fv(u.uCa, CA); gl.uniform4fv(u.uCb, CB); gl.uniform4fv(u.uShoe, SHOE); gl.uniform4fv(u.uB, BND);
+    gl.uniform3fv(u.uBox0, lo); gl.uniform3fv(u.uBox1, hi); gl.uniform3fv(u.uHead, hc);
+    gl.uniform1f(u.uTime, now);
+    gl.uniform1f(u.uBurn, working ? (1 - smooth(.1, .8, m)) * .9 : 0);
+    gl.uniform1f(u.uSheen, working ? .1 + .3 * eff : 0);
+    gl.uniform1f(u.uProg, m);
+    gl.uniform1f(u.uFlash, flash);
+    gl.uniform1f(u.uDb, db ? 1 : 0);
+    gl.uniform4fv(u.uMouth, mouth); gl.uniform4f(u.uMouth2, mouth2[0], mouth2[1], smooth(.6, 1, m) * .35, 0);
+    gl.uniform4f(u.uFace, eyeOpen, worry * 2.2 - eff * 1.2 + boss * .3, -.32 * worry + .45 * eff + .12 * boss, .35 * fat);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    G3.adapt(dt);
+  }
+  flash = Math.max(0, flash - dt * .8);
+
+  // jump rope through the hands
   if (P._ex?.rope) {
-    const A = hands.L, B = hands.R, th = 2 * Math.PI * P._ph, cy = L(250, -330, (1 + Math.cos(th)) / 2) - 40;
-    $("rope").setAttribute("d", `M${f1(A[0])} ${f1(A[1] + hy)} Q0 ${f1(cy + hy)} ${f1(B[0])} ${f1(B[1] + hy)}`);
+    const th = 2 * Math.PI * P._ph, y = L(-104, 215, (1 + Math.cos(th)) / 2), z = 14 * Math.sin(th);
+    const A = proj(hands.L), B = proj(hands.R), M = proj([0, y, z]), C = [2 * M[0] - (A[0] + B[0]) / 2, 2 * M[1] - (A[1] + B[1]) / 2];
+    $("rope").setAttribute("d", `M${f1(A[0])} ${f1(A[1])} Q${f1(C[0])} ${f1(C[1])} ${f1(B[0])} ${f1(B[1])}`);
   } else $("rope").setAttribute("d", "");
 
-  // sweat flies off while working out
+  // sweat flies off, embers rise off the burning belly
+  const hs = proj(hc), hw = 26;
   if (working && !reduce) {
     sweatAcc += dt * (1.2 + 3 * eff);
     while (sweatAcc > 1) { sweatAcc--; const sg = Math.random() < .5 ? -1 : 1;
-      spawn(drops, {x: sg * hw * rnd(.5, 1), y: hy + hc + rnd(-8, 8), vx: sg * rnd(40, 120), vy: -rnd(60, 150), life: 1}); }
+      spawn(drops, {x: hs[0] + sg * hw * rnd(.5, .9), y: hs[1] + rnd(-8, 8), vx: sg * rnd(40, 120), vy: -rnd(60, 150), life: 1}); }
+    const burn = 1 - smooth(.1, .8, m);
+    emberAcc += dt * 9 * burn;
+    const bc = proj([EA[8], EA[9], EA[10] + 20]);
+    while (emberAcc > 1) { emberAcc--; spawn(embers, {x: bc[0] + rnd(-30, 30), y: bc[1] + rnd(-20, 25), vx: rnd(-12, 12), vy: -rnd(30, 70), life: 1, max: rnd(.8, 1.5), ph: rnd(0, 6)}); }
   }
   stepFx(dt);
-  return {headTop: hy + hc - hw - 22, cx: 0, cy: hy - 80};
+  const chest = proj(U(0, 90, 20));
+  return {headTop: hs[1] - 40, cx: chest[0], cy: chest[1]};
 }
 let lastLvl = -1, pT = performance.now();
 function frame(now){
   tickText(false);
   const dt = clamp((now - pT) / 1000, .001, .05); pT = now;
   const st = poseFor(now);
+  if (DBG) { if (DBG.ex) st.ex = DBG.ex === "eat" ? EAT : EX[+DBG.ex]; if (DBG.ph) st.ph = +DBG.ph; if (DBG.m) { st.m = +DBG.m; mShown = st.m; } }
   const ph = reduce ? .3 : st.ph;
   const P = {...STAND, ...st.ex.f(ph), _ex: st.ex, _ph: ph};
   mShown += (st.m - mShown) * (preview ? .25 : .06);
@@ -940,11 +1141,11 @@ function frame(now){
   // level-up burst whenever he reaches the next body level
   const lvl = Math.min(4, Math.floor(mShown * 4 + .02));
   if (lastLvl >= 0 && lvl > lastLvl && !reduce) {
-    burst(g.cx, g.cy);
+    burst(g.cx, g.cy); flash = 1;
     const el = $("lvl"); el.textContent = "Level up: " + LEVELS[lvl][1]; el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
   }
   lastLvl = lvl;
-  $("chip").textContent = st.chip;
+  $("chip").textContent = G3 ? st.chip : "3D needs WebGL";
   $("tally").textContent = st.tally;
   if (st.say) {
     const w = st.say.length * 8.6 + 24, y = Math.max(-230, g.headTop - 30);
